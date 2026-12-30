@@ -13,6 +13,7 @@
 *.sqlite
 *.sqlite3
 /.env
+/deploy/.env
 /.agents/skills/
 /.claude/skills/
 /skills-lock.json

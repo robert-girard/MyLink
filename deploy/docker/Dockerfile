@@ -5,7 +5,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM rust:1.88-bookworm AS backend-build
+FROM rust:1.94-bookworm AS backend-build
 WORKDIR /workspace
 COPY backend/Cargo.toml backend/Cargo.lock ./backend/
 COPY backend/migration/Cargo.toml ./backend/migration/Cargo.toml

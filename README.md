@@ -9,7 +9,7 @@ MyLink is a self-hostable, temporary file sharing service. Product requirements 
 - Playwright: `cd frontend && npx playwright install chromium firefox webkit && npm run test:e2e`
 - Backend: `cd backend && cargo run -p backend` (listens on `0.0.0.0:3000` and creates `data/mylink.db`)
 
-The backend exposes `GET /api/health`. The Vite dev server proxies `/api` requests to the backend. Rust and Cargo 1.85 or newer are required.
+The backend exposes `GET /api/health`. The Vite dev server proxies `/api` requests to the backend. Rust and Cargo 1.94 or newer are required.
 
 ## Database
 

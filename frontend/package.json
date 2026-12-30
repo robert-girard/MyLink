@@ -10,7 +10,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:visual": "npm run build-storybook && playwright test --config playwright.visual.config.ts",
+    "test:visual:docker": "bash scripts/test-visual-docker.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

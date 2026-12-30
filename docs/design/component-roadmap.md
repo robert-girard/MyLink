@@ -18,7 +18,7 @@ Update a cell from ☐ to ☑ when its milestone is verified.
 | --- | --- |
 | Created | Production React component exists, uses the shared tokens and composes its listed dependencies where applicable. |
 | Stories | Storybook previews document its relevant states and responsive layouts. |
-| Tested | Common Storybook criteria and the component's individual Storybook criteria pass, including automated interaction tests and applicable manual component checks. |
+| Tested | Common Storybook criteria and the component's individual Storybook criteria pass, including automated interaction tests, visual regression tests and applicable manual component checks. |
 | App | The main application uses the same component implementation, and its relevant integrated behavior has been verified using the application and API. |
 
 Record the component source path, story path, test evidence and consuming app location in the implementation PR or beside its acceptance criteria. Keep milestones unchecked until their evidence is available.
@@ -28,6 +28,7 @@ Record the component source path, story path, test evidence and consuming app lo
 - [ ] Load the design tokens, local font and shared base styles in the application and Storybook.
 - [ ] Ensure Storybook exposes the 320px small-phone, 390px phone, 768px tablet, 1280px desktop and 1920px wide-desktop previews from the PRD.
 - [ ] Establish a repeatable Storybook browser-test and accessibility-check command in the existing Vitest setup and run it in CI.
+- [ ] Establish Playwright screenshot comparisons of Storybook states and run them in CI. See [visual verification](#visual-verification).
 - [ ] Confirm the production component location and story naming convention. Stories import the same React implementations used by application pages.
 
 ### Phase 1 — Foundation components
@@ -99,6 +100,7 @@ Apply these criteria alongside the individual component criteria and the [design
 - **Shared implementation.** Storybook renders the production React component with the shared CSS tokens. Composed components reuse the tested foundation components. Pages supply actual app data and permitted actions through the same interfaces exercised in stories.
 - **States.** Stories cover applicable default, populated, empty, focus, hover, pressed, disabled, pending, error, completion and unusual-content states. Meaningful state transitions have interaction tests with assertions on the result.
 - **Responsive.** Review phone (390 × 844), tablet (768 × 1024) and desktop (1280 × 720) previews. Check the 320 × 568 edge case, 1920 × 1080 where space influences layout, and narrow containers within wide pages. Content fits without horizontal scrolling or clipped information. Width and orientation changes preserve the current task, data and focus when applicable.
+- **Visual regression.** Capture and review reference screenshots of each applicable visual state at the PRD viewport sizes. Compare future Storybook renders against the committed references in CI. Review changes to color, typography, spacing, borders, focus and layout before updating a reference.
 - **Interaction.** Support keyboard, mouse and touch with visible keyboard focus. Buttons and form controls have a target of at least 44 × 44 CSS pixels. Test with role- and label-based queries, including successful activation, invalid attempts and duplicate-action prevention where relevant.
 - **Accessibility.** Verify semantic HTML, accessible names and values, appropriate status announcements, visible labels and associated errors. Check contrast, reduced motion, screen-reader reading order and reflow. Run automated accessibility checks with manual review of applicable WCAG 2.2 AA criteria.
 - **Data.** Use synthetic file names, links, credentials, accounts and server responses. Include long unbroken file names with their extensions, URLs and multiline messages. Mock network, clipboard, time and platform capabilities for deterministic Storybook tests.
@@ -119,6 +121,34 @@ npm run test:e2e
 ```
 
 Use story play functions for interactive assertions and the accessibility addon for automated checks. Use the five-viewport, three-browser Playwright matrix for T25 and T36–T39 and the manual device and accessibility review for T40–T45. Add the Storybook browser-test command to CI as part of the prerequisites. The existing CI builds Storybook and runs Playwright.
+
+### Visual verification
+
+Use Playwright to compare screenshots of production MyLink component stories against approved reference images stored in Git. The visual suite runs in Chromium at all five PRD viewport sizes (320, 390, 768, 1280 and 1920 CSS pixels wide). The application end-to-end matrix continues to cover Chromium, Firefox and WebKit. Starter stories in the `Example/` namespace and documentation pages are excluded; the suite waits for the first production component before creating references.
+
+For every component:
+
+1. Create a story for each meaningful visual state, including focus, hover, pressed, disabled, loading, errors and completion where applicable. Use stable sample data and a fixed clock for changing values.
+2. Use the story's interaction test to reach the desired state when necessary. The screenshot is captured after the story has rendered and its play function has completed.
+3. Generate reference screenshots for new stories. Review the images for the component's visual acceptance criteria, at every tested width, before committing them.
+4. Run the screenshot comparison suite locally and in CI. Review the expected, actual and difference images if a comparison fails.
+5. If a visual change is intentional, update only the affected references and review the new images before committing. A visual regression must be resolved before marking the component Tested.
+
+The screenshot suite uses a fixed Chromium version, Linux rendering environment, CSS-pixel scale, reduced motion and hidden text caret to keep reference images reproducible. Capture the full Storybook canvas so overflowing content, focus rings and modal overlays remain visible. Keep visual snapshots independent of production data and live services.
+
+Run the suite from `frontend/` using the same pinned Playwright Docker image as CI:
+
+```sh
+npm run test:visual:docker
+# Generate missing references for new stories.
+npm run test:visual:docker -- --update-snapshots=missing
+# Refresh only intentionally changed references for a named component.
+npm run test:visual:docker -- --grep 'Button' --update-snapshots=changed
+```
+
+The underlying `npm run test:visual` command builds Storybook and executes the visual suite. Use the Docker command for consistent screenshot rendering across development and CI. The suite discovers production stories from the built Storybook index, so new state stories are covered automatically. Committed PNG references live in `frontend/tests/visual/snapshots/` by viewport. Missing or changed references fail a normal run. Review differences in `frontend/playwright-report/visual/` and `frontend/test-results/visual/` or the CI failure artifact. Never update references merely to make a failing comparison pass. When upgrading Playwright, update the pinned Docker image in both the local runner and CI.
+
+Playwright visual comparisons complement Storybook interaction assertions, manual design review and the accessibility checks. They do not replace the PRD's device, accessibility or end-to-end tests.
 
 ## Foundation component acceptance criteria
 

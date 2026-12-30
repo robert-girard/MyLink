@@ -1,0 +1,15 @@
+.ml-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ml-space-4);
+  min-width: 0;
+  padding: var(--ml-space-4);
+  background: var(--ml-color-surface);
+  border: var(--ml-border-width) solid var(--ml-color-divider);
+  border-radius: var(--ml-radius-panel);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .ml-panel { padding: var(--ml-space-5); }
+}

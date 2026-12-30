@@ -43,11 +43,11 @@ Establish the shared controls, visual feedback and basic containers that the sen
 | 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☑ | ☑ | ☐ | ☐ |
 | 5 | [Select](#select) | FormField | ☑ | ☑ | ☐ | ☐ |
 | 6 | [Checkbox](#checkbox) | FormField | ☑ | ☑ | ☐ | ☐ |
-| 7 | [Panel](#panel) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 8 | [Alert](#alert) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 9 | [StatusBadge](#statusbadge) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 10 | [ProgressBar](#progressbar) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 11 | [Countdown](#countdown) | Shared styles | ☐ | ☐ | ☐ | ☐ |
+| 7 | [Panel](#panel) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 8 | [Alert](#alert) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 9 | [StatusBadge](#statusbadge) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☐ | ☐ |
 | 12 | [EmptyState](#emptystate) | Button | ☐ | ☐ | ☐ | ☐ |
 | 13 | [Dialog](#dialog) | Button, Panel | ☐ | ☐ | ☐ | ☐ |
 

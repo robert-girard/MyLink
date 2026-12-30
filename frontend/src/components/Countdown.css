@@ -1,0 +1,6 @@
+.ml-countdown {
+  font-size: var(--ml-type-file);
+  font-weight: var(--ml-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ml-color-warning);
+}

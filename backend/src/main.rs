@@ -28,7 +28,11 @@ async fn health(State(database): State<DatabaseConnection>) -> (StatusCode, Json
     (
         status,
         Json(HealthResponse {
-            status: if database_status == "ok" { "ok" } else { "error" },
+            status: if database_status == "ok" {
+                "ok"
+            } else {
+                "error"
+            },
             database: database_status,
         }),
     )
@@ -37,16 +41,22 @@ async fn health(State(database): State<DatabaseConnection>) -> (StatusCode, Json
 #[tokio::main]
 async fn main() {
     tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "backend=info,tower_http=info".into()))
+        .with_env_filter(
+            EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "backend=info,tower_http=info".into()),
+        )
         .init();
 
     let database_url = env::var("MYLINK_DATABASE_URL")
         .unwrap_or_else(|_| "sqlite://data/mylink.db?mode=rwc".to_owned());
-    if let Some(parent) = database_url.strip_prefix("sqlite://")
+    if let Some(parent) = database_url
+        .strip_prefix("sqlite://")
         .and_then(|path| path.split('?').next())
         .and_then(|path| Path::new(path).parent())
     {
-        tokio::fs::create_dir_all(parent).await.expect("create database directory");
+        tokio::fs::create_dir_all(parent)
+            .await
+            .expect("create database directory");
     }
     let database = Database::connect(&database_url)
         .await
@@ -65,7 +75,9 @@ async fn main() {
         .unwrap_or_else(|_| "0.0.0.0:3000".to_owned())
         .parse()
         .expect("valid listen address");
-    let listener = tokio::net::TcpListener::bind(address).await.expect("bind HTTP listener");
+    let listener = tokio::net::TcpListener::bind(address)
+        .await
+        .expect("bind HTTP listener");
     tracing::info!(%address, "MyLink server listening");
     axum::serve(listener, app).await.expect("serve HTTP");
 }

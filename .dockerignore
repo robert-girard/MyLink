@@ -1,0 +1,11 @@
+.git
+.github
+.agents
+.claude
+frontend/node_modules
+frontend/dist
+frontend/playwright-report
+frontend/test-results
+backend/target
+data
+target

@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyLink design system</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    @font-face {
+      font-family: "Atkinson Hyperlegible Next";
+      src: url("fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 200 800;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--ml-color-canvas);
+      color: var(--ml-color-ink);
+      font: var(--ml-weight-regular) var(--ml-type-body)/var(--ml-leading-body) var(--ml-font-family);
+    }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    h1, h2, h3 { line-height: var(--ml-leading-heading); font-weight: var(--ml-weight-bold); }
+    h1 { font-size: var(--ml-type-page); }
+    h2 { font-size: var(--ml-type-section); }
+    h3 { font-size: var(--ml-type-file); }
+    p { max-width: var(--ml-text-max); }
+    a { color: var(--ml-color-action); text-underline-offset: 3px; }
+    a:hover { color: var(--ml-color-action-hover); }
+    button, input, select { font: inherit; }
+    :focus-visible, .focus-example {
+      outline: var(--ml-focus-width) solid var(--ml-color-focus);
+      outline-offset: var(--ml-focus-offset);
+    }
+    .wrap {
+      width: min(calc(100% - 2 * var(--ml-page-gutter)), var(--ml-content-max));
+      margin-inline: auto;
+    }
+    .skip-link {
+      position: absolute;
+      left: var(--ml-space-4);
+      top: var(--ml-space-4);
+      padding: var(--ml-space-3);
+      background: var(--ml-color-surface);
+      transform: translateY(-200%);
+      z-index: 10;
+    }
+    .skip-link:focus { transform: none; }
+    .site-header {
+      background: var(--ml-color-surface);
+      border-bottom: var(--ml-border-width) solid var(--ml-color-divider);
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-2) var(--ml-space-5);
+      padding-block: var(--ml-space-3);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-2);
+      font-size: var(--ml-type-section);
+      font-weight: var(--ml-weight-bold);
+      color: var(--ml-color-ink);
+      text-decoration: none;
+      min-height: var(--ml-control-min-size);
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 0 var(--ml-space-4); }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--ml-control-min-size);
+      color: var(--ml-color-ink);
+      font-size: var(--ml-type-detail);
+      font-weight: var(--ml-weight-semibold);
+      text-decoration: none;
+    }
+    nav a:hover { text-decoration: underline; }
+    main { padding-block: var(--ml-space-5) var(--ml-space-7); }
+    .intro { display: grid; gap: var(--ml-space-2); margin-bottom: var(--ml-space-6); }
+    .intro p { color: var(--ml-color-muted); }
+    .section {
+      display: grid;
+      gap: var(--ml-space-5);
+      padding-block: var(--ml-space-6);
+      border-top: var(--ml-border-width) solid var(--ml-color-divider);
+    }
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--ml-space-2) var(--ml-space-4);
+    }
+    .section-heading a { font-size: var(--ml-type-detail); }
+    .muted, .detail { color: var(--ml-color-muted); }
+    .detail { font-size: var(--ml-type-detail); }
+    .number { font-variant-numeric: tabular-nums; }
+    .stack { display: grid; gap: var(--ml-space-4); min-width: 0; }
+    .compact { display: grid; gap: var(--ml-space-1); min-width: 0; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ml-space-2); }
+    .between { justify-content: space-between; }
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ml-space-5);
+    }
+    .panel {
+      background: var(--ml-color-surface);
+      border: var(--ml-border-width) solid var(--ml-color-divider);
+      border-radius: var(--ml-radius-panel);
+      padding: var(--ml-space-4);
+      min-width: 0;
+    }
+    .specimen {
+      display: grid;
+      align-content: start;
+      gap: var(--ml-space-3);
+      min-width: 0;
+      width: 100%;
+      max-width: var(--ml-form-max);
+    }
+    .specimen-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ml-space-2);
+    }
+    .state-control {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--ml-space-2);
+      min-width: 0;
+    }
+    .state-control select { width: auto; max-width: 100%; }
+    .preview { display: grid; align-content: start; gap: var(--ml-space-4); max-width: var(--ml-form-max); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ml-space-2);
+      min-width: var(--ml-control-min-size);
+      min-height: var(--ml-control-min-size);
+      padding: var(--ml-space-3) var(--ml-space-4);
+      border: var(--ml-border-width) solid var(--ml-color-action);
+      border-radius: var(--ml-radius-control);
+      background: var(--ml-color-action);
+      color: var(--ml-color-surface);
+      font-weight: var(--ml-weight-semibold);
+      line-height: var(--ml-leading-heading);
+      text-align: center;
+      cursor: pointer;
+      transition: background-color var(--ml-duration-interaction), color var(--ml-duration-interaction), border-color var(--ml-duration-interaction);
+    }
+    .button:hover, .button.hover-example { background: var(--ml-color-action-hover); border-color: var(--ml-color-action-hover); }
+    .button:active, .button.pressed-example { background: var(--ml-color-action-pressed); border-color: var(--ml-color-action-pressed); }
+    .button.secondary { color: var(--ml-color-action); background: var(--ml-color-surface); border-color: var(--ml-color-outline); }
+    .button.secondary:hover, .button.tertiary:hover { background: var(--ml-color-action-tint); }
+    .button.secondary:active, .button.tertiary:active { color: var(--ml-color-action-pressed); }
+    .button.tertiary { background: transparent; border-color: transparent; color: var(--ml-color-action); }
+    .button.destructive { color: var(--ml-color-error); background: var(--ml-color-surface); border-color: var(--ml-color-error); }
+    .button.destructive:hover { background: var(--ml-color-error-tint); }
+    .button.danger { background: var(--ml-color-error); border-color: var(--ml-color-error); }
+    .button.danger:hover { background: var(--ml-color-danger-hover); border-color: var(--ml-color-danger-hover); }
+    .button.danger:active { background: var(--ml-color-danger-pressed); border-color: var(--ml-color-danger-pressed); }
+    .button:disabled {
+      background: var(--ml-color-disabled);
+      color: var(--ml-color-muted);
+      border-color: var(--ml-color-disabled);
+      cursor: default;
+    }
+    .full { width: 100%; }
+    .field {
+      display: grid;
+      gap: var(--ml-space-1);
+      min-width: 0;
+      align-content: start;
+    }
+    label, legend { font-weight: var(--ml-weight-semibold); }
+    .field > label { margin-bottom: var(--ml-space-1); }
+    input:not([type="checkbox"]), select {
+      width: 100%;
+      min-width: 0;
+      min-height: var(--ml-control-min-size);
+      padding: var(--ml-space-2) var(--ml-space-3);
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      border-radius: var(--ml-radius-control);
+      background: var(--ml-color-surface);
+      color: var(--ml-color-ink);
+    }
+    input[aria-invalid="true"] { border-color: var(--ml-color-error); }
+    input:disabled, select:disabled {
+      background: var(--ml-color-disabled);
+      color: var(--ml-color-muted);
+    }
+    .password-control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--ml-space-2);
+    }
+    .error-text { color: var(--ml-color-error); font-size: var(--ml-type-detail); }
+    .check-control { display: flex; align-items: center; gap: var(--ml-space-2); min-height: var(--ml-control-min-size); }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--ml-color-action); }
+    .file-icon {
+      position: relative;
+      flex: 0 0 auto;
+      display: inline-block;
+      width: 26px;
+      height: var(--ml-file-icon-size);
+      border: 2px solid currentColor;
+      border-radius: 3px;
+      color: var(--ml-color-action);
+    }
+    .file-icon::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      background: var(--ml-color-surface);
+      border-left: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      border-bottom-left-radius: 2px;
+    }
+    .file-icon::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 5px;
+      width: 12px;
+      height: 2px;
+      background: currentColor;
+      box-shadow: 0 5px currentColor;
+    }
+    .drop-area {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: var(--ml-space-2);
+      width: 100%;
+      min-height: 144px;
+      padding: var(--ml-space-4);
+      border: var(--ml-drop-border-width) dotted var(--ml-color-outline);
+      border-radius: var(--ml-radius-panel);
+      background: var(--ml-color-surface);
+      color: var(--ml-color-ink);
+      cursor: pointer;
+    }
+    .drop-area:hover, .drop-area.drag-over {
+      background: var(--ml-color-action-tint);
+      border-color: var(--ml-color-action);
+    }
+    .drop-area:hover .file-icon::before, .drop-area.drag-over .file-icon::before {
+      background: var(--ml-color-action-tint);
+    }
+    .drop-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--ml-control-min-size);
+      padding: var(--ml-space-2) var(--ml-space-4);
+      color: var(--ml-color-action);
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      background: var(--ml-color-surface);
+      border-radius: var(--ml-radius-control);
+      font-weight: var(--ml-weight-semibold);
+    }
+    .file-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--ml-space-3);
+      padding: var(--ml-space-4);
+      border: var(--ml-border-width) solid var(--ml-color-divider);
+      border-radius: var(--ml-radius-control);
+    }
+    .file-name {
+      font-weight: var(--ml-weight-semibold);
+      font-size: var(--ml-type-file);
+      overflow-wrap: anywhere;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ml-space-1);
+      max-width: 100%;
+      padding: var(--ml-space-1) var(--ml-space-2);
+      border-radius: var(--ml-radius-pill);
+      background: var(--ml-color-action-tint);
+      color: var(--ml-color-action);
+      font-size: var(--ml-type-detail);
+      font-weight: var(--ml-weight-semibold);
+      line-height: var(--ml-leading-heading);
+    }
+    .success { background: var(--ml-color-success-tint); color: var(--ml-color-success); }
+    .warning { background: var(--ml-color-warning-tint); color: var(--ml-color-warning); }
+    .error { background: var(--ml-color-error-tint); color: var(--ml-color-error); }
+    .neutral { background: var(--ml-color-disabled); color: var(--ml-color-muted); }
+    .info { background: var(--ml-color-action-tint); color: var(--ml-color-ink); }
+    .message {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--ml-space-2);
+      padding: var(--ml-space-3);
+      border-radius: var(--ml-radius-control);
+    }
+    .message-icon {
+      display: inline-grid;
+      place-content: center;
+      font-size: var(--ml-type-detail);
+      font-weight: var(--ml-weight-bold);
+      line-height: 1;
+      width: var(--ml-icon-size);
+      height: var(--ml-icon-size);
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      margin-top: 2px;
+      flex: none;
+    }
+    .progress {
+      display: block;
+      width: 100%;
+      height: var(--ml-progress-height);
+      appearance: none;
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      border-radius: var(--ml-radius-pill);
+      background: var(--ml-color-progress-track);
+      overflow: hidden;
+      accent-color: var(--ml-color-action);
+    }
+    .progress::-webkit-progress-bar { background: var(--ml-color-progress-track); border-radius: var(--ml-radius-pill); }
+    .progress::-webkit-progress-value { background: var(--ml-color-action); border-radius: var(--ml-radius-pill); }
+    .progress::-moz-progress-bar { background: var(--ml-color-action); border-radius: var(--ml-radius-pill); }
+    .progress:not([value]) {
+      background: linear-gradient(90deg, var(--ml-color-progress-track) 35%, var(--ml-color-action) 35% 65%, var(--ml-color-progress-track) 65%);
+    }
+    .progress:not([value])::-webkit-progress-bar { background: transparent; }
+    .share-url {
+      display: block;
+      overflow-wrap: anywhere;
+      padding: var(--ml-space-3);
+      background: var(--ml-color-canvas);
+      color: var(--ml-color-ink);
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      border-radius: var(--ml-radius-control);
+      user-select: all;
+    }
+    .copy-feedback { min-height: 1.5em; color: var(--ml-color-success); }
+    .timer { font-size: var(--ml-type-file); font-weight: var(--ml-weight-semibold); font-variant-numeric: tabular-nums; }
+
+    /* Foundation specimens */
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+      gap: var(--ml-space-3);
+    }
+    .swatch { min-width: 0; }
+    .swatch-color {
+      height: 72px;
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      border-radius: var(--ml-radius-control);
+      background: var(--swatch);
+    }
+    .swatch figcaption {
+      display: grid;
+      gap: var(--ml-space-1);
+      margin-top: var(--ml-space-2);
+    }
+    .swatch figcaption span { font-size: var(--ml-type-detail); color: var(--ml-color-muted); }
+    .semantic-palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+      gap: var(--ml-space-3);
+    }
+    .semantic-sample {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--ml-space-1) var(--ml-space-3);
+      padding: var(--ml-space-3);
+      border-radius: var(--ml-radius-control);
+    }
+    .semantic-sample small { font-size: var(--ml-type-detail); }
+    .type-sheet, .space-sheet { display: grid; gap: var(--ml-space-3); align-content: start; }
+    .type-row {
+      display: grid;
+      gap: var(--ml-space-1);
+      padding-block: var(--ml-space-3);
+      border-bottom: var(--ml-border-width) solid var(--ml-color-divider);
+    }
+    .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .type-page { font-size: var(--ml-type-page-wide); font-weight: var(--ml-weight-bold); line-height: var(--ml-leading-heading); }
+    .type-section { font-size: var(--ml-type-section); font-weight: var(--ml-weight-bold); }
+    .type-file { font-size: var(--ml-type-file); font-weight: var(--ml-weight-semibold); overflow-wrap: anywhere; }
+    .glyph-sample { font-size: var(--ml-type-page-wide); line-height: var(--ml-leading-heading); font-weight: var(--ml-weight-semibold); overflow-wrap: anywhere; }
+    .space-row {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      align-items: center;
+      gap: var(--ml-space-3);
+      min-height: 24px;
+    }
+    .space-bar {
+      width: var(--space);
+      height: 16px;
+      max-width: 100%;
+      background: var(--ml-color-action);
+      border-radius: 2px;
+    }
+    .shape-examples { display: flex; flex-wrap: wrap; gap: var(--ml-space-4); }
+    .shape-sample { display: grid; gap: var(--ml-space-2); }
+    .shape {
+      width: 64px;
+      height: 44px;
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      background: var(--ml-color-action-tint);
+      border-radius: var(--shape-radius);
+    }
+    .button-samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ml-space-4);
+      align-items: flex-start;
+    }
+    .button-sample { display: grid; gap: var(--ml-space-2); }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+      gap: var(--ml-space-5);
+      align-items: start;
+    }
+    .component-example { display: grid; gap: var(--ml-space-3); min-width: 0; align-content: start; }
+    .list-table { border-collapse: collapse; width: 100%; }
+    .list-table th, .list-table td {
+      text-align: start;
+      padding: var(--ml-space-3);
+      vertical-align: middle;
+      border-bottom: var(--ml-border-width) solid var(--ml-color-divider);
+      overflow-wrap: anywhere;
+    }
+    .list-table th {
+      font-weight: var(--ml-weight-semibold);
+      color: var(--ml-color-muted);
+      font-size: var(--ml-type-detail);
+    }
+    .list-table tbody tr:last-child td { border-bottom: 0; }
+    .cell-label { display: none; }
+    .record-actions { display: flex; flex-wrap: wrap; gap: var(--ml-space-2); }
+    dialog {
+      width: min(calc(100% - 2 * var(--ml-page-gutter)), var(--ml-form-max));
+      max-height: calc(100% - 2 * var(--ml-page-gutter));
+      padding: var(--ml-space-5);
+      background: var(--ml-color-surface);
+      color: var(--ml-color-ink);
+      border: var(--ml-border-width) solid var(--ml-color-outline);
+      border-radius: var(--ml-radius-panel);
+    }
+    dialog::backdrop { background: rgb(23 47 60 / 48%); }
+    .dialog-actions { justify-content: flex-end; }
+    .empty-state { padding: var(--ml-space-5); }
+    footer { padding-block: var(--ml-space-5); border-top: var(--ml-border-width) solid var(--ml-color-divider); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (min-width: 768px) {
+      h1 { font-size: var(--ml-type-page-wide); }
+      main { padding-top: var(--ml-space-7); }
+      .panel { padding: var(--ml-space-5); }
+      .two-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .type-row { grid-template-columns: minmax(0, 1fr) minmax(0, 8rem); align-items: baseline; gap: var(--ml-space-3); }
+    }
+    @media (max-width: 1023px) {
+      .list-table, .list-table tbody { display: block; }
+      .list-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .list-table tr {
+        display: grid;
+        gap: var(--ml-space-2);
+        padding: var(--ml-space-4);
+        border: var(--ml-border-width) solid var(--ml-color-divider);
+        border-radius: var(--ml-radius-panel);
+        margin-bottom: var(--ml-space-3);
+      }
+      .list-table td { display: block; border: 0; padding: 0; }
+      .cell-label { display: block; margin-bottom: var(--ml-space-1); color: var(--ml-color-muted); font-size: var(--ml-type-detail); }
+    }
+    @media (max-width: 479px) {
+      .state-control { width: 100%; }
+      .state-control select { width: 100%; }
+      .record-actions .button { flex: 1 1 auto; }
+      dialog { padding: var(--ml-space-4); }
+    }
+    @media (forced-colors: active) {
+      .button, .drop-area, .badge, .file-summary, .message { border: 1px solid ButtonText; }
+      .button:disabled { border-color: GrayText; }
+      :focus-visible, .focus-example { outline-color: Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#main" class="brand">MyLink</a>
+      <nav aria-label="Showcase sections">
+        <a href="#handoff">File handoff</a>
+        <a href="#foundations">Foundations</a>
+        <a href="#controls">Controls</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#records">Lists</a>
+        <a href="README.md">Specifications</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <div class="intro">
+      <h1>MyLink design system</h1>
+      <p>A visual reference for temporary file sharing. Try the interactive examples with a sample PDF and simulated transfers.</p>
+    </div>
+
+    <section class="section" id="handoff" aria-labelledby="handoff-title">
+      <div class="section-heading">
+        <h2 id="handoff-title">File handoff</h2>
+        <a href="components.md#file-handoff">Component specification</a>
+      </div>
+      <div class="two-column">
+        <article class="specimen">
+          <div class="specimen-heading">
+            <h3>Share a file</h3>
+            <div class="state-control">
+              <label class="detail" for="sender-state">Preview state</label>
+              <select id="sender-state">
+                <option value="empty">Select file</option>
+                <option value="selected">File selected</option>
+                <option value="uploading">Uploading</option>
+                <option value="ready">Link ready</option>
+                <option value="failed">Upload interrupted</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel preview" id="sender-preview">
+            <div class="stack" data-sender-view="empty">
+              <button class="drop-area" type="button" data-sender="selected">
+                <span class="file-icon" aria-hidden="true"></span>
+                <span>Drag a file here</span>
+                <span class="drop-label">Select file</span>
+              </button>
+              <button class="button full" disabled>Share</button>
+              <p class="detail">Select one file to continue.</p>
+            </div>
+            <div class="stack" data-sender-view="selected" hidden>
+              <div class="file-summary">
+                <span class="file-icon" aria-hidden="true"></span>
+                <div class="compact">
+                  <p class="file-name">building-inspection-2026-12-30.pdf</p>
+                  <p class="detail">24 MB</p>
+                  <p class="detail">About 8 seconds to upload</p>
+                </div>
+              </div>
+              <button class="button secondary" type="button" data-sender="empty">Select file</button>
+              <div class="field">
+                <label for="selected-password">Password (optional)</label>
+                <div class="password-control">
+                  <input id="selected-password" type="password" autocomplete="off">
+                  <button class="button tertiary" type="button" data-toggle-password="selected-password" aria-controls="selected-password" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="selected-confirm">Confirm password</label>
+                <input id="selected-confirm" type="password" autocomplete="off">
+                <p class="error-text" id="sender-password-error" hidden>Passwords must match.</p>
+              </div>
+              <div class="field">
+                <label for="selected-lifetime">Link lifetime</label>
+                <select id="selected-lifetime"><option>24 hours</option><option>1 hour</option><option>15 minutes</option></select>
+              </div>
+              <button class="button full" id="demo-share" type="button">Share</button>
+            </div>
+            <div class="stack" data-sender-view="uploading" hidden>
+              <div class="file-summary">
+                <span class="file-icon" aria-hidden="true"></span>
+                <div class="compact">
+                  <p class="file-name">building-inspection-2026-12-30.pdf</p>
+                  <p class="detail">24 MB</p>
+                </div>
+              </div>
+              <div class="row between"><strong>Uploading</strong><strong class="number" id="upload-percent">62%</strong></div>
+              <progress class="progress" id="upload-progress" value="62" max="100" aria-label="Upload progress"></progress>
+              <p class="detail number" id="upload-time">About 3 seconds remaining</p>
+              <button class="button destructive" type="button" data-sender="selected">Cancel upload</button>
+            </div>
+            <div class="stack" data-sender-view="ready" hidden>
+              <div class="message success">
+                <span class="message-icon" aria-hidden="true">✓</span>
+                <div class="compact"><strong>Link ready</strong><p>Your file is ready to share.</p></div>
+              </div>
+              <div class="compact">
+                <p class="file-name">building-inspection-2026-12-30.pdf</p>
+                <p class="detail">24 MB</p>
+              </div>
+              <div class="field">
+                <strong>Share link</strong>
+                <div class="share-url" id="demo-url">https://example.test/river-lamp-oak-cloud-moon</div>
+              </div>
+              <p class="detail" id="link-expiry">Expires in 24 hours</p>
+              <button class="button full" type="button" data-copy="demo-url" data-feedback="sender-copy">Copy link</button>
+              <p class="detail copy-feedback" id="sender-copy" role="status"></p>
+              <button class="button secondary" type="button" data-sender="empty">Share another file</button>
+            </div>
+            <div class="stack" data-sender-view="failed" hidden>
+              <div class="message error">
+                <span class="message-icon" aria-hidden="true">!</span>
+                <div class="compact"><strong>Upload interrupted</strong><p>Select the file to try again.</p></div>
+              </div>
+              <button class="drop-area" type="button" data-sender="selected">
+                <span class="file-icon" aria-hidden="true"></span>
+                <span>Drag a file here</span>
+                <span class="drop-label">Select file</span>
+              </button>
+            </div>
+            <p class="sr-only" id="sender-announcement" role="status"></p>
+          </div>
+        </article>
+        <article class="specimen">
+          <div class="specimen-heading">
+            <h3>Receive a file</h3>
+            <div class="state-control">
+              <label class="detail" for="receiver-state">Preview state</label>
+              <select id="receiver-state">
+                <option value="available">Available</option>
+                <option value="protected">Password protected</option>
+                <option value="delay">Password delay</option>
+                <option value="retry">Retry available</option>
+                <option value="sent">File sent</option>
+                <option value="unavailable">Unavailable</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel preview" id="receiver-preview">
+            <div class="stack" data-receiver-view="available">
+              <div><span class="badge">Available</span></div>
+              <div class="file-summary">
+                <span class="file-icon" aria-hidden="true"></span>
+                <div class="compact">
+                  <p class="file-name">building-inspection-2026-12-30.pdf</p>
+                  <p class="detail">24 MB</p>
+                </div>
+              </div>
+              <div class="message warning">
+                <span class="message-icon" aria-hidden="true">!</span>
+                <p>Starting the download reserves this file for this browser profile. Only this profile can retry.</p>
+              </div>
+              <button class="button full" type="button" data-receiver="sent">Download</button>
+            </div>
+            <div class="stack" data-receiver-view="protected" hidden>
+              <h3>Password protected</h3>
+              <p>Enter the share password to view the file.</p>
+              <div class="field">
+                <label for="receive-password">Share password</label>
+                <div class="password-control">
+                  <input id="receive-password" type="password" autocomplete="off" aria-describedby="sample-password-hint">
+                  <button class="button tertiary" type="button" data-toggle-password="receive-password" aria-controls="receive-password" aria-label="Show share password">Show</button>
+                </div>
+                <p class="detail" id="sample-password-hint">Sample password: demo</p>
+              </div>
+              <button class="button full" id="demo-unlock" type="button">Unlock</button>
+            </div>
+            <div class="stack" data-receiver-view="delay" hidden>
+              <h3>Password protected</h3>
+              <div class="field">
+                <label for="delay-password">Share password</label>
+                <input id="delay-password" type="password" value="example" disabled aria-describedby="delay-error">
+                <p class="error-text" id="delay-error">Incorrect password.</p>
+              </div>
+              <div class="message warning">
+                <span class="message-icon" aria-hidden="true">!</span>
+                <p id="delay-countdown" class="number">Try again in 4 seconds.</p>
+              </div>
+              <button class="button full" disabled>Unlock</button>
+            </div>
+            <div class="stack" data-receiver-view="retry" hidden>
+              <div><span class="badge warning">Retry available</span></div>
+              <div class="file-summary">
+                <span class="file-icon" aria-hidden="true"></span>
+                <div class="compact"><p class="file-name">building-inspection-2026-12-30.pdf</p><p class="detail">24 MB</p></div>
+              </div>
+              <div class="message warning">
+                <span class="message-icon" aria-hidden="true">!</span>
+                <div class="compact"><strong>Download interrupted</strong><p class="timer">Retry within 02:45</p><p>2 retries remaining</p></div>
+              </div>
+              <button class="button full" type="button" data-demo-retry>Retry</button>
+            </div>
+            <div class="stack" data-receiver-view="sent" hidden>
+              <div class="message success">
+                <span class="message-icon" aria-hidden="true">✓</span>
+                <div class="compact"><strong>File sent</strong><p>Check your browser's downloads.</p></div>
+              </div>
+              <div class="message warning">
+                <span class="message-icon" aria-hidden="true">!</span>
+                <div class="compact"><p class="timer">Retry within 00:59</p><p id="sent-retries">3 retries remaining</p></div>
+              </div>
+              <button class="button secondary full" type="button" data-demo-retry>Retry</button>
+            </div>
+            <div class="stack" data-receiver-view="unavailable" hidden>
+              <div class="message error">
+                <span class="message-icon" aria-hidden="true">!</span>
+                <div class="compact"><strong>This link is unavailable</strong><p>Ask the sender for a new link.</p></div>
+              </div>
+            </div>
+            <p class="sr-only" id="receiver-announcement" role="status"></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="foundations" aria-labelledby="foundations-title">
+      <div class="section-heading">
+        <h2 id="foundations-title">Foundations</h2>
+        <a href="foundations.md">Foundation specification</a>
+      </div>
+      <div class="stack">
+        <h3>Base palette</h3>
+        <div class="palette">
+          <figure class="swatch" style="--swatch:var(--ml-color-canvas)"><div class="swatch-color"></div><figcaption><strong>Canvas</strong><span data-color="canvas">#EDF3F5</span></figcaption></figure>
+          <figure class="swatch" style="--swatch:var(--ml-color-surface)"><div class="swatch-color"></div><figcaption><strong>Surface</strong><span data-color="surface">#FFFFFF</span></figcaption></figure>
+          <figure class="swatch" style="--swatch:var(--ml-color-ink)"><div class="swatch-color"></div><figcaption><strong>Ink</strong><span data-color="ink">#172F3C</span></figcaption></figure>
+          <figure class="swatch" style="--swatch:var(--ml-color-muted)"><div class="swatch-color"></div><figcaption><strong>Muted</strong><span data-color="muted">#4C626D</span></figcaption></figure>
+          <figure class="swatch" style="--swatch:var(--ml-color-action)"><div class="swatch-color"></div><figcaption><strong>Action</strong><span data-color="action">#00696B</span></figcaption></figure>
+          <figure class="swatch" style="--swatch:var(--ml-color-outline)"><div class="swatch-color"></div><figcaption><strong>Outline</strong><span data-color="outline">#6B8189</span></figcaption></figure>
+        </div>
+        <h3>Semantic colors</h3>
+        <div class="semantic-palette">
+          <div class="semantic-sample success"><strong>Success</strong><small><span data-color="success">#236342</span> / <span data-color="success-tint">#E6F4EB</span></small></div>
+          <div class="semantic-sample warning"><strong>Warning</strong><small><span data-color="warning">#875100</span> / <span data-color="warning-tint">#FFF1D5</span></small></div>
+          <div class="semantic-sample error"><strong>Error</strong><small><span data-color="error">#A12838</span> / <span data-color="error-tint">#FCECEF</span></small></div>
+          <div class="semantic-sample info"><strong>Information</strong><small><span data-color="ink">#172F3C</span> / <span data-color="action-tint">#E0F2F1</span></small></div>
+        </div>
+      </div>
+      <div class="two-column">
+        <div class="panel type-sheet">
+          <h3>Atkinson Hyperlegible Next</h3>
+          <p class="glyph-sample">I l 1 &nbsp; O 0 &nbsp; B 8</p>
+          <div class="type-row"><p class="type-page">Share a file</p><p class="detail">32px / 700</p></div>
+          <div class="type-row"><p class="type-section">My shares</p><p class="detail">22px / 700</p></div>
+          <div class="type-row"><p class="type-file">inspection-report.pdf</p><p class="detail">18px / 600</p></div>
+          <div class="type-row"><p>Only this browser profile can retry.</p><p class="detail">16px / 400</p></div>
+          <div class="type-row"><p class="detail">Expires in 24 hours</p><p class="detail">14px / 400</p></div>
+        </div>
+        <div class="panel space-sheet">
+          <h3>Spacing</h3>
+          <div class="space-row"><span class="detail number">4px</span><span class="space-bar" style="--space:var(--ml-space-1)"></span></div>
+          <div class="space-row"><span class="detail number">8px</span><span class="space-bar" style="--space:var(--ml-space-2)"></span></div>
+          <div class="space-row"><span class="detail number">12px</span><span class="space-bar" style="--space:var(--ml-space-3)"></span></div>
+          <div class="space-row"><span class="detail number">16px</span><span class="space-bar" style="--space:var(--ml-space-4)"></span></div>
+          <div class="space-row"><span class="detail number">24px</span><span class="space-bar" style="--space:var(--ml-space-5)"></span></div>
+          <div class="space-row"><span class="detail number">32px</span><span class="space-bar" style="--space:var(--ml-space-6)"></span></div>
+          <div class="space-row"><span class="detail number">48px</span><span class="space-bar" style="--space:var(--ml-space-7)"></span></div>
+          <h3>Shape</h3>
+          <div class="shape-examples">
+            <div class="shape-sample"><div class="shape" style="--shape-radius:var(--ml-radius-control)"></div><span class="detail">6px control</span></div>
+            <div class="shape-sample"><div class="shape" style="--shape-radius:var(--ml-radius-panel)"></div><span class="detail">12px panel</span></div>
+            <div class="shape-sample"><div class="shape" style="--shape-radius:var(--ml-radius-pill)"></div><span class="detail">Pill</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="controls" aria-labelledby="controls-title">
+      <div class="section-heading"><h2 id="controls-title">Controls</h2><a href="components.md#buttons-and-links">Component specification</a></div>
+      <div class="panel stack">
+        <h3>Button variants</h3>
+        <div class="button-samples">
+          <div class="button-sample"><button class="button" type="button" data-example="Primary">Share</button><span class="detail">Primary</span></div>
+          <div class="button-sample"><button class="button secondary" type="button" data-example="Secondary">Select file</button><span class="detail">Secondary</span></div>
+          <div class="button-sample"><button class="button tertiary" type="button" data-example="Tertiary">Show password</button><span class="detail">Tertiary</span></div>
+          <div class="button-sample"><button class="button destructive" type="button" data-example="Destructive">Cancel share</button><span class="detail">Destructive</span></div>
+          <div class="button-sample"><button class="button danger" type="button" data-example="Confirmation">Remove account</button><span class="detail">Confirmation</span></div>
+          <div class="button-sample"><button class="button" disabled>Share</button><span class="detail">Disabled</span></div>
+        </div>
+        <h3>Interaction states</h3>
+        <div class="button-samples">
+          <div class="button-sample"><button class="button hover-example" type="button" data-example="Hover">Download</button><span class="detail">Hover</span></div>
+          <div class="button-sample"><button class="button pressed-example" type="button" data-example="Pressed">Download</button><span class="detail">Pressed</span></div>
+          <div class="button-sample"><button class="button focus-example" type="button" data-example="Focus">Download</button><span class="detail">Keyboard focus</span></div>
+          <div class="button-sample"><button class="button" disabled aria-busy="true">Share</button><span class="detail">Uploading…</span></div>
+        </div>
+        <p class="detail copy-feedback" id="button-feedback" role="status"></p>
+      </div>
+      <div class="panel stack">
+        <h3>Form fields</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label for="sample-account">Account name</label>
+            <input id="sample-account" type="text" value="alex" autocomplete="off">
+            <p class="detail">Used to sign in to MyLink.</p>
+          </div>
+          <div class="field">
+            <label for="sample-password">Password</label>
+            <div class="password-control">
+              <input id="sample-password" type="password" value="example" autocomplete="off">
+              <button class="button tertiary" type="button" data-toggle-password="sample-password" aria-controls="sample-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="sample-confirm">Confirm password</label>
+            <input id="sample-confirm" type="password" value="example123" aria-invalid="true" aria-describedby="sample-confirm-error" autocomplete="off">
+            <p class="error-text" id="sample-confirm-error">Passwords must match.</p>
+          </div>
+          <div class="field">
+            <label for="sample-lifetime">Link lifetime</label>
+            <select id="sample-lifetime"><option>24 hours</option><option>1 hour</option><option>15 minutes</option></select>
+            <p class="detail">Maximum 24 hours.</p>
+          </div>
+          <div class="field">
+            <label for="sample-limit">Maximum file size (GB)</label>
+            <input id="sample-limit" type="number" value="3.0" min="0.1" step="0.1">
+            <p class="detail">Set in increments of 0.1 GB.</p>
+          </div>
+          <div class="field">
+            <label for="sample-readonly">Root account</label>
+            <input id="sample-readonly" value="root" disabled>
+            <p class="detail">The root account cannot be removed.</p>
+          </div>
+          <label class="check-control"><input type="checkbox"> Administrator</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="feedback" aria-labelledby="feedback-title">
+      <div class="section-heading"><h2 id="feedback-title">Transfer and feedback states</h2><a href="components.md#transfer-status-and-countdown">Component specification</a></div>
+      <div class="panel stack">
+        <h3>Share status</h3>
+        <div class="row">
+          <span class="badge">Available</span>
+          <span class="badge">Uploading</span>
+          <span class="badge">Downloading</span>
+          <span class="badge warning">Retry available</span>
+          <span class="badge success">File sent</span>
+          <span class="badge success">Link ready</span>
+          <span class="badge neutral">Expired</span>
+          <span class="badge neutral">Canceled</span>
+          <span class="badge error">Upload interrupted</span>
+        </div>
+      </div>
+      <div class="two-column">
+        <div class="panel component-example">
+          <h3>Progress</h3>
+          <div class="compact">
+            <div class="row between"><span>Uploading</span><strong class="number">62%</strong></div>
+            <progress class="progress" value="62" max="100" aria-label="Example upload progress"></progress>
+            <p class="detail">About 3 seconds remaining</p>
+          </div>
+          <div class="compact">
+            <p>Preparing upload</p>
+            <progress class="progress" aria-label="Example indeterminate progress"></progress>
+            <p class="detail">No estimate available</p>
+          </div>
+          <div class="compact">
+            <div class="row between"><span>Upload complete</span><strong class="number">100%</strong></div>
+            <progress class="progress" value="100" max="100" aria-label="Completed upload"></progress>
+          </div>
+        </div>
+        <div class="panel component-example">
+          <h3>Messages</h3>
+          <div class="message success"><span class="message-icon" aria-hidden="true">✓</span><p>Link copied.</p></div>
+          <div class="message info"><span class="message-icon" aria-hidden="true">i</span><p>Your link expires in 24 hours.</p></div>
+          <div class="message warning"><span class="message-icon" aria-hidden="true">!</span><p>Retry within 02:45. 2 retries remaining.</p></div>
+          <div class="message error"><span class="message-icon" aria-hidden="true">!</span><p>Upload interrupted. Select the file to try again.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="records" aria-labelledby="records-title">
+      <div class="section-heading"><h2 id="records-title" tabindex="-1">My shares</h2><a href="responsive.md#shares-and-administration">Responsive specification</a></div>
+      <p class="muted">Resize the window to see the table become stacked records.</p>
+      <div class="panel stack">
+        <table class="list-table" role="table" aria-label="Example active shares" id="sample-table">
+          <thead role="rowgroup">
+            <tr role="row"><th scope="col" role="columnheader">File</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Expiry (UTC)</th><th scope="col" role="columnheader">Link</th><th scope="col" role="columnheader">Actions</th></tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row" data-record>
+              <td role="cell"><p class="file-name" data-record-name>inspection-report.pdf</p><p class="detail">24 MB</p></td>
+              <td role="cell"><span class="cell-label" aria-hidden="true">Status</span><span class="badge">Available</span></td>
+              <td role="cell"><span class="cell-label" aria-hidden="true">Expiry (UTC)</span>31 Dec 2026, 18:00</td>
+              <td role="cell"><span class="cell-label" aria-hidden="true">Link</span><p id="record-one-url">https://example.test/river-lamp-oak-cloud-moon</p></td>
+              <td role="cell">
+                <div class="record-actions">
+                  <button class="button secondary" type="button" data-copy="record-one-url" data-feedback="record-feedback">Copy link</button>
+                  <button class="button destructive" type="button" data-cancel>Cancel share</button>
+                </div>
+              </td>
+            </tr>
+            <tr role="row" data-record>
+              <td role="cell"><p class="file-name" data-record-name>building-maintenance-schedule-for-january-2027-revised.pdf</p><p class="detail">4.2 MB</p></td>
+              <td role="cell"><span class="cell-label" aria-hidden="true">Status</span><span class="badge warning">Retry available</span></td>
+              <td role="cell"><span class="cell-label" aria-hidden="true">Expiry (UTC)</span>30 Dec 2026, 20:00</td>
+              <td role="cell"><span class="cell-label" aria-hidden="true">Link</span><p id="record-two-url">https://example.test/pine-finch-stone-snow-arch</p></td>
+              <td role="cell">
+                <div class="record-actions">
+                  <button class="button secondary" type="button" data-copy="record-two-url" data-feedback="record-feedback">Copy link</button>
+                  <button class="button destructive" type="button" data-cancel>Cancel share</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state stack" id="record-empty" hidden>
+          <h3>No active shares</h3>
+          <p>Share a file to get started.</p>
+          <a href="#handoff">Share a file</a>
+        </div>
+        <p class="detail copy-feedback" id="record-feedback" role="status"></p>
+        <div><button class="button tertiary" id="reset-records" type="button">Reset examples</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap row between">
+    <p class="detail">MyLink design system</p>
+    <a href="tokens.css">CSS tokens</a>
+    <a href="fonts/OFL.txt">Font license</a>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <dialog id="cancel-dialog" aria-labelledby="cancel-title" aria-describedby="cancel-description">
+    <form class="stack" method="dialog">
+      <h2 id="cancel-title">Cancel share?</h2>
+      <p id="cancel-description">The link for <strong id="cancel-file"></strong> will become unavailable. Any active download will stop and the file will be removed from the server.</p>
+      <div class="row dialog-actions">
+        <button class="button secondary" value="dismiss" autofocus>Keep share</button>
+        <button class="button danger" value="confirm">Cancel share</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const senderState = document.querySelector("#sender-state");
+    const receiverState = document.querySelector("#receiver-state");
+    const senderPassword = document.querySelector("#selected-password");
+    const senderConfirm = document.querySelector("#selected-confirm");
+    const senderError = document.querySelector("#sender-password-error");
+    let uploadTimer = null;
+    let delayTimer = null;
+    let retriesRemaining = 3;
+
+    function showState(kind, state, moveFocus = false) {
+      const selector = document.querySelector("#" + kind + "-state");
+      const views = document.querySelectorAll("[data-" + kind + "-view]");
+      selector.value = state;
+      for (const view of views) {
+        view.hidden = view.dataset[kind + "View"] !== state;
+      }
+      if (moveFocus) {
+        const active = document.querySelector("[data-" + kind + '-view="' + state + '"]');
+        const control = active.querySelector("button:not(:disabled), input:not(:disabled), select:not(:disabled)");
+        (control || selector).focus();
+      }
+      document.querySelector("#" + kind + "-announcement").textContent =
+        selector.options[selector.selectedIndex].textContent;
+    }
+
+    function setProgress(value) {
+      document.querySelector("#upload-progress").value = value;
+      document.querySelector("#upload-percent").textContent = value + "%";
+      const seconds = Math.ceil((100 - value) / 13);
+      document.querySelector("#upload-time").textContent =
+        "About " + seconds + (seconds === 1 ? " second" : " seconds") + " remaining";
+    }
+
+    function selectSender(state, moveFocus = false) {
+      clearInterval(uploadTimer);
+      uploadTimer = null;
+      if (state === "uploading") setProgress(62);
+      if (state === "ready") {
+        document.querySelector("#link-expiry").textContent =
+          "Expires in " + document.querySelector("#selected-lifetime").value;
+        document.querySelector("#sender-copy").textContent = "";
+      }
+      showState("sender", state, moveFocus);
+    }
+
+    function selectReceiver(state, moveFocus = false, snapshot = true) {
+      clearInterval(delayTimer);
+      delayTimer = null;
+      if (state === "delay") document.querySelector("#delay-countdown").textContent = "Try again in 4 seconds.";
+      if (snapshot) retriesRemaining = state === "retry" ? 2 : 3;
+      if (state === "sent") {
+        document.querySelector("#sent-retries").textContent =
+          retriesRemaining + (retriesRemaining === 1 ? " retry remaining" : " retries remaining");
+      }
+      showState("receiver", state, moveFocus);
+    }
+
+    senderState.addEventListener("change", () => selectSender(senderState.value));
+    receiverState.addEventListener("change", () => selectReceiver(receiverState.value));
+
+    for (const button of document.querySelectorAll("[data-sender]")) {
+      button.addEventListener("click", () => {
+        if (senderState.value === "ready" && button.dataset.sender === "empty") {
+          senderPassword.value = "";
+          senderConfirm.value = "";
+          document.querySelector("#selected-lifetime").selectedIndex = 0;
+          validatePasswords();
+        }
+        selectSender(button.dataset.sender, true);
+      });
+    }
+    for (const button of document.querySelectorAll("[data-receiver]")) {
+      button.addEventListener("click", () => selectReceiver(button.dataset.receiver, true));
+    }
+    for (const button of document.querySelectorAll("[data-demo-retry]")) {
+      button.addEventListener("click", () => {
+        retriesRemaining -= 1;
+        selectReceiver(retriesRemaining > 0 ? "sent" : "unavailable", true, false);
+      });
+    }
+    for (const target of document.querySelectorAll(".drop-area")) {
+      target.addEventListener("dragover", event => {
+        event.preventDefault();
+        target.classList.add("drag-over");
+      });
+      target.addEventListener("dragleave", () => target.classList.remove("drag-over"));
+      target.addEventListener("drop", event => {
+        event.preventDefault();
+        target.classList.remove("drag-over");
+        selectSender("selected", true);
+      });
+    }
+
+    function validatePasswords() {
+      const valid = senderPassword.value === senderConfirm.value;
+      senderConfirm.setAttribute("aria-invalid", String(!valid));
+      if (valid) senderConfirm.removeAttribute("aria-describedby");
+      else senderConfirm.setAttribute("aria-describedby", "sender-password-error");
+      senderError.hidden = valid;
+      return valid;
+    }
+
+    senderConfirm.addEventListener("input", validatePasswords);
+    senderPassword.addEventListener("input", validatePasswords);
+    document.querySelector("#demo-share").addEventListener("click", () => {
+      if (!validatePasswords()) {
+        senderConfirm.focus();
+        return;
+      }
+      selectSender("uploading", true);
+      let value = 0;
+      setProgress(value);
+      uploadTimer = setInterval(() => {
+        value = Math.min(100, value + 13);
+        setProgress(value);
+        if (value === 100) {
+          const focusInPreview = document.querySelector("#sender-preview").contains(document.activeElement);
+          selectSender("ready", focusInPreview);
+        }
+      }, 1000);
+    });
+
+    document.querySelector("#demo-unlock").addEventListener("click", () => {
+      if (document.querySelector("#receive-password").value === "demo") {
+        selectReceiver("available", true);
+        return;
+      }
+      selectReceiver("delay", true);
+      let seconds = 4;
+      delayTimer = setInterval(() => {
+        seconds -= 1;
+        document.querySelector("#delay-countdown").textContent =
+          "Try again in " + seconds + (seconds === 1 ? " second." : " seconds.");
+        if (seconds === 0) {
+          const focusInPreview = document.querySelector("#receiver-preview").contains(document.activeElement);
+          selectReceiver("protected", focusInPreview);
+        }
+      }, 1000);
+    });
+
+    for (const button of document.querySelectorAll("[data-toggle-password]")) {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.togglePassword);
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+        button.textContent = reveal ? "Hide" : "Show";
+        button.setAttribute("aria-label", (reveal ? "Hide" : "Show") + (input.id === "receive-password" ? " share password" : " password"));
+      });
+    }
+
+    const samplePassword = document.querySelector("#sample-password");
+    const sampleConfirm = document.querySelector("#sample-confirm");
+    function validateSamplePassword() {
+      const matches = samplePassword.value === sampleConfirm.value;
+      sampleConfirm.setAttribute("aria-invalid", String(!matches));
+      document.querySelector("#sample-confirm-error").hidden = matches;
+      if (matches) sampleConfirm.removeAttribute("aria-describedby");
+      else sampleConfirm.setAttribute("aria-describedby", "sample-confirm-error");
+    }
+    samplePassword.addEventListener("input", validateSamplePassword);
+    sampleConfirm.addEventListener("input", validateSamplePassword);
+
+    for (const button of document.querySelectorAll("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        const value = document.getElementById(button.dataset.copy).textContent.trim();
+        const feedback = document.getElementById(button.dataset.feedback);
+        try {
+          await navigator.clipboard.writeText(value);
+          feedback.textContent = "Link copied.";
+        } catch {
+          feedback.textContent = "Select the link to copy it manually.";
+        }
+      });
+    }
+
+    for (const button of document.querySelectorAll("[data-example]")) {
+      button.addEventListener("click", () => {
+        document.querySelector("#button-feedback").textContent = button.dataset.example + " button example activated.";
+      });
+    }
+
+    const dialog = document.querySelector("#cancel-dialog");
+    const records = [...document.querySelectorAll("[data-record]")];
+    let selectedRecord = null;
+
+    for (const button of document.querySelectorAll("[data-cancel]")) {
+      button.addEventListener("click", () => {
+        selectedRecord = button.closest("[data-record]");
+        document.querySelector("#cancel-file").textContent = selectedRecord.querySelector("[data-record-name]").textContent;
+        dialog.returnValue = "";
+        dialog.showModal();
+      });
+    }
+    dialog.querySelector("form").addEventListener("submit", event => {
+      event.preventDefault();
+      const confirmed = event.submitter.value === "confirm";
+      dialog.close(event.submitter.value);
+      if (confirmed && selectedRecord) {
+        selectedRecord.hidden = true;
+        document.querySelector("#record-feedback").textContent = "Share canceled.";
+        if (records.every(record => record.hidden)) {
+          document.querySelector("#sample-table").hidden = true;
+          document.querySelector("#record-empty").hidden = false;
+        }
+        document.querySelector("#records-title").focus();
+      }
+      selectedRecord = null;
+    });
+    dialog.addEventListener("cancel", () => {
+      selectedRecord = null;
+    });
+    document.querySelector("#reset-records").addEventListener("click", () => {
+      for (const record of records) record.hidden = false;
+      document.querySelector("#sample-table").hidden = false;
+      document.querySelector("#record-empty").hidden = true;
+      document.querySelector("#record-feedback").textContent = "Examples reset.";
+    });
+
+    const rootStyles = getComputedStyle(document.documentElement);
+    for (const label of document.querySelectorAll("[data-color]")) {
+      label.textContent = rootStyles.getPropertyValue("--ml-color-" + label.dataset.color).trim() || label.textContent;
+    }
+  </script>
+</body>
+</html>

@@ -38,3 +38,8 @@
   color: var(--ml-color-muted);
   opacity: 1;
 }
+.ml-input-group {
+  display: flex;
+  align-items: center;
+  gap: var(--ml-space-2);
+}

@@ -40,9 +40,9 @@ Establish the shared controls, visual feedback and basic containers that the sen
 | 1 | [Button](#button) | Shared styles | ☑ | ☑ | ☐ | ☐ |
 | 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☐ | ☐ |
 | 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☐ | ☐ |
-| 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☐ | ☐ | ☐ | ☐ |
-| 5 | [Select](#select) | FormField | ☐ | ☐ | ☐ | ☐ |
-| 6 | [Checkbox](#checkbox) | FormField | ☐ | ☐ | ☐ | ☐ |
+| 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☑ | ☑ | ☐ | ☐ |
+| 5 | [Select](#select) | FormField | ☑ | ☑ | ☐ | ☐ |
+| 6 | [Checkbox](#checkbox) | FormField | ☑ | ☑ | ☐ | ☐ |
 | 7 | [Panel](#panel) | Shared styles | ☐ | ☐ | ☐ | ☐ |
 | 8 | [Alert](#alert) | Shared styles | ☐ | ☐ | ☐ | ☐ |
 | 9 | [StatusBadge](#statusbadge) | Shared styles | ☐ | ☐ | ☐ | ☐ |

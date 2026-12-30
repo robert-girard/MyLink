@@ -37,7 +37,37 @@ for (const story of stories) {
     await page.evaluate(() => document.fonts.ready);
     expect(pageErrors).toEqual([]);
 
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const control of await page.locator('button, input:not([type=hidden]), select').all()) {
+      if (!await control.isVisible()) continue;
+      const target = await control.evaluate(element => {
+        const label = element.closest('label');
+        const { width, height } = (label ?? element).getBoundingClientRect();
+        return Math.min(width, height);
+      });
+      expect(target).toBeGreaterThanOrEqual(44);
+    }
+
     await expect(page).toHaveScreenshot(`${story.id}.png`, { fullPage: true });
+    if (story.id === 'components-button--variants') {
+      // Native pointer and keyboard states cannot be held by synthetic story events.
+      const buttons = page.getByRole('button');
+      for (const button of await buttons.all()) {
+        const variant = await button.innerText();
+        const prefix = `${story.id}-${variant.toLowerCase().replaceAll(' ', '-')}`;
+        await button.focus();
+        await page.keyboard.press('Shift');
+        await expect(button).toBeFocused();
+        await expect(page).toHaveScreenshot(`${prefix}-focus.png`, { fullPage: true });
+        await button.blur();
+        await button.hover();
+        await expect(page).toHaveScreenshot(`${prefix}-hover.png`, { fullPage: true });
+        await page.mouse.down();
+        await expect(page).toHaveScreenshot(`${prefix}-pressed.png`, { fullPage: true });
+        await page.mouse.up();
+        await page.mouse.move(0, 0);
+      }
+    }
     expect(pageErrors).toEqual([]);
   });
 }

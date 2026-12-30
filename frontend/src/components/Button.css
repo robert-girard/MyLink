@@ -1,0 +1,64 @@
+.ml-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ml-space-2);
+  min-width: var(--ml-control-min-size);
+  min-height: var(--ml-control-min-size);
+  max-width: 100%;
+  padding: var(--ml-space-3) var(--ml-space-4);
+  border: var(--ml-border-width) solid transparent;
+  border-radius: var(--ml-radius-control);
+  font: inherit;
+  font-weight: var(--ml-weight-semibold);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  color: var(--ml-color-surface);
+  background: var(--ml-color-action);
+  --hover: var(--ml-color-action-hover);
+  --pressed: var(--ml-color-action-pressed);
+  transition: background-color var(--ml-duration-interaction);
+}
+
+.ml-button--secondary, .ml-button--tertiary {
+  color: var(--ml-color-action);
+  background: transparent;
+  --hover: var(--ml-color-action-tint);
+  --pressed: var(--ml-color-action-tint);
+  --pressed-text: var(--ml-color-action-pressed);
+}
+
+.ml-button--secondary {
+  background: var(--ml-color-surface);
+  border-color: var(--ml-color-outline);
+}
+
+.ml-button--destructive {
+  color: var(--ml-color-error);
+  border-color: currentColor;
+  background: var(--ml-color-surface);
+  --hover: var(--ml-color-error-tint);
+  --pressed: var(--ml-color-error-tint);
+  --pressed-text: var(--ml-color-danger-pressed);
+}
+
+.ml-button--confirm {
+  background: var(--ml-color-error);
+  --hover: var(--ml-color-danger-hover);
+  --pressed: var(--ml-color-danger-pressed);
+}
+
+.ml-button:enabled:hover { background: var(--hover); }
+.ml-button:enabled:active {
+  color: var(--pressed-text, var(--ml-color-surface));
+  background: var(--pressed);
+}
+
+.ml-button:disabled {
+  color: var(--ml-color-muted);
+  background: var(--ml-color-disabled);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.ml-button[aria-busy] { cursor: progress; }

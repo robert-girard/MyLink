@@ -1,0 +1,20 @@
+.sb-show-main.sb-main-padded {
+  background: var(--ml-color-canvas);
+  padding: var(--ml-page-gutter);
+}
+
+.sb-main-padded #storybook-root,
+.story-stack {
+  display: grid;
+  gap: var(--ml-space-4);
+  max-width: var(--ml-form-max);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ml-space-3);
+  align-items: center;
+}

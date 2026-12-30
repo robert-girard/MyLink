@@ -4,6 +4,8 @@
 
 Use shared React components for equivalent actions and information. The component names here describe their roles and provide a starting point for the component API. Compose these building blocks for every user role.
 
+See the [component roadmap](component-roadmap.md) for the proposed component inventory, dependency order, individual acceptance criteria and implementation progress.
+
 ## Buttons and links
 
 | Variant | Appearance | Examples |

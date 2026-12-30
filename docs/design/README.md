@@ -13,6 +13,7 @@ Open the [HTML showcase](showcase.html) in a browser to explore the colors, type
 | [Foundations](foundations.md) | Palette, typography, spacing, layout, icons, motion and accessibility |
 | [Design tokens](tokens.css) | CSS custom properties for implementing the foundations in React and Storybook |
 | [Components](components.md) | Shared controls, transfer states, validation, feedback and content conventions |
+| [Component roadmap](component-roadmap.md) | Dependency order, Storybook acceptance criteria and implementation checklist |
 | [Responsive design](responsive.md) | Page layouts, role-specific behavior, mobile navigation and verification |
 
 ## Visual direction
@@ -35,6 +36,6 @@ The visual identity comes from the consistent file handoff itself. The initial i
 2. Apply the same component styles and tokens to the application and Storybook. Use [tokens.css](tokens.css) as the token source when integrating the product UI.
 3. Document default, focus, disabled, progress, error and completion states where applicable. Include phone, tablet and desktop previews in Storybook, with realistic long file names, links and messages.
 4. Verify against the responsive and accessibility requirements in the PRD, including keyboard, touch, rotation and the Playwright viewport matrix.
-5. Update the corresponding specification and tokens together when the design changes.
+5. Update the corresponding specification and tokens together when the design changes. Track verified component milestones in the [component roadmap](component-roadmap.md).
 
 The design system describes the intended product UI. The current Vite starter and example Storybook stories are scaffolding.

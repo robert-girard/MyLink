@@ -63,6 +63,15 @@ async fn run(args: Vec<std::ffi::OsString>) -> Result<(), (&'static str, &'stati
             "Configure MYLINK_TRUSTED_PROXY for non-loopback listeners.",
         ));
     }
+    let maintenance = state.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+            if maintenance.purge_audit().await.is_err() {
+                operations::failure("audit.purge", "database failure");
+            }
+        }
+    });
     // The outer layer also sees rejections from the transport guard.
     let app = state
         .router("public")

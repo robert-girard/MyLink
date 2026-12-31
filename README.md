@@ -105,3 +105,13 @@ The server ignores `RUST_LOG`. Raw URLs, headers, bodies, credentials, SQL and u
 SQLite records root setup and recovery as server operator actions. Account creation, password resets, promotions, demotions and removals use the actor’s ID and role at the time of the change. Targets use stable IDs. Removing an account preserves the earlier records. Installing the migration on an existing database starts the audit trail at upgrade.
 
 A failed audit insert prevents the administrative mutation and session revocation from committing. Administrative authorization denials are recorded separately after rollback. Unauthenticated callers are marked anonymous. Transport and malformed request failures appear in the operational logs. Ordinary sign-ins and first-login password changes are outside the administrative audit.
+
+#### Root-only audit API
+
+All endpoints use the existing root session. Send `X-MyLink: 1` on mutations. There is no endpoint to edit or delete individual entries.
+
+- `GET /api/audit` returns up to 100 events, newest ID first. Use the last ID as `before_id` for the next page. Combine exact `actor_id`, `actor_role`, `action`, `target` and `result` filters with inclusive `from_ms`, exclusive `until_ms` and case-insensitive substring search `q` across actor, action, target and result. Times are Unix milliseconds.
+- `GET /api/audit/retention` returns `{"days":90}` by default. Change the duration with `PUT /api/audit/retention` and a JSON body such as `{"days":30}`. Supply a positive whole number of days. Retention changes record the previous and new values.
+- **Shortening retention immediately purges older entries.** Lengthening it never restores expired records. The server excludes expired entries at read time and deletes them at startup and once per minute. Audit expiry is independent of share history.
+
+Audit API operations use `audit.list`, `audit.policy.read` and `audit.policy.update` in the JSON logs. Search values stay out of these records. A failed periodic cleanup emits `audit.purge` and retries on the next sweep.

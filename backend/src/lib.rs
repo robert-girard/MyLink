@@ -36,12 +36,14 @@ impl AppState {
         let database = Database::connect(database_url).await?;
         Migrator::up(&database, None).await?;
 
-        Ok(Self {
+        let state = Self {
             database,
             proxy: None,
             files,
             clock: Arc::new(clock),
-        })
+        };
+        state.purge_audit().await?;
+        Ok(state)
     }
 
     pub fn now(&self) -> SystemTime {

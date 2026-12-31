@@ -1,0 +1,31 @@
+# 2. Identity and access
+
+[Plan](README.md) · [Next phase](03-storage.md) · [PRD §6](../../PRD.md#6-accounts-and-permissions) · [PRD §8](../../PRD.md#8-access-control)
+
+Give the operator a recoverable root account and senders a protected sign-in flow. Establish authorization before exposing file operations.
+
+## Required UI components
+
+Build [roadmap items 14–17](../design/component-roadmap.md#phase-2--authentication-and-file-handoff) in order. Navigation reflects server permissions. PasswordDelay composes Countdown and Alert. LoginForm and ChangePasswordForm reuse the shared fields, PasswordInput and Button. Account management screens follow in phase 6.
+
+## Implementation
+
+1. Migrate accounts, roles, temporary-password state and revocable sessions. Initialize root once from operator input. Implement the [planned server command](../../README.md#root-administrator-recovery) `mylink admin reset-root-password` using the same hashing and revocation path.
+2. Add login, password change and administrator account APIs. Check session, role and target on every request. Provide one account-removal operation that will also terminate transfers when storage lands.
+3. Use salted account password hashes and configure HTTPS through the trusted proxy. Sanitize application and proxy logging, including request paths. Implement reusable password throttling with server deadlines and a separate scope for share passwords.
+4. Wire sign-in and mandatory change screens. Restore the remaining delay after refresh. Test narrow navigation and password entry with the on-screen keyboard.
+
+## Acceptance criteria
+
+| PRD | Observable result |
+| --- | --- |
+| AC-01, AC-10 | The operator selects root at or before first start. Restart preserves it. No account can remove or demote root. Only server-side recovery can reset its password. |
+| AC-02, AC-03, AC-04 | Only administrators create accounts. No public signup page or API exists. Creation and reset accept a chosen or generated temporary password. First login blocks other operations until replacement. |
+| AC-05, AC-09, AC-11 | Administrators may remove, reset or promote ordinary users. Only root can demote, reset or remove another administrator. Reset and removal invalidate every existing session of the target. |
+| SC-01 | Direct requests enforce the same permissions as navigation. Only administrators can manage accounts or inspect another sender's list. Exercise each new endpoint as it lands. |
+| SC-07, SC-09, SC-10, SC-11 | Failed logins count per IP and account name. Delays start at 1 second, double and stay capped at 1 hour on further failures. Early attempts skip verification and leave count and deadline unchanged. Success resets only that pair. |
+
+## Verification
+
+- **T15** — Compare administrator and root attempts to reset and remove another administrator through the API. Include attempts against root. Repeat through Accounts in phase 6.
+- Verify HTTPS, stored hashes and redacted logs. Test first start, restart, operator recovery, revoked sessions and forced change. Use two clients and two account names to show independent delay counters. Check that untrusted forwarded headers cannot substitute the client IP.

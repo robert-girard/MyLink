@@ -1,6 +1,6 @@
 # MyLink
 
-MyLink is a self-hostable, temporary file sharing service. Product requirements are in [PRD.md](PRD.md), and the design system is in [docs/design](docs/design/README.md).
+MyLink is a self-hostable, temporary file sharing service. Product requirements are in [PRD.md](PRD.md), and the design system is in [docs/design](docs/design/README.md). Follow the [Release 1 implementation plan](docs/implementation/README.md) for phase order, acceptance criteria and PRD coverage.
 
 ## Local development
 

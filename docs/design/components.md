@@ -37,6 +37,14 @@ Use associated labels, `aria-describedby` for helper/error text, and `aria-inval
 
 Display storage limits in decimal GB with one decimal place. Use server-side exact bytes for comparison in accordance with LM-14 and LM-15. Show lifetime options with clear time units and the server-provided maximum.
 
+## Identity
+
+Use one narrow panel for sign-in or required password replacement. Keep the form near the top of the page and let it scroll when the screen keyboard opens. Pair the account field with current-password autocomplete on sign-in. Use new-password autocomplete on both replacement fields and supply the account name for password managers. On rejection, focus the invalid field after its message renders.
+
+Place PasswordDelay beside the password field. Announce the failure and readiness once, with a separate silent timer. Disable submission for the affected account until zero. Never persist the password. On refresh, obtain the remaining time from the server.
+
+Navigation uses a chain link beside the MyLink name. Public and temporary sessions see the identity alone. Collapse signed-in links below 1024px and restore focus to the menu button on Escape. Show the active destination with action tint and `aria-current`.
+
 ## File handoff
 
 The file handoff is the primary visual pattern for both sender and recipient. Use one file panel with a clear current state. Its content changes at the existing position as the task progresses.

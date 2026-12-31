@@ -10,12 +10,19 @@ const meta = preview.meta({
 });
 
 export const RetryWindow = meta.story({});
-export const Hours = meta.story({ args: { deadline: 3_723_000 } });
+export const Hours = meta.story({
+  args: { deadline: 3_723_000 },
+  play: async ({ canvas }) => {
+    const timer = canvas.getByRole('timer', { name: '1 hour 2 minutes 3 seconds' });
+    await expect(timer).toHaveTextContent('01:02:03');
+    await expect(timer).toHaveAttribute('aria-live', 'off');
+  },
+});
 export const NearDeadline = meta.story({ args: { deadline: 1_000 } });
 export const Expired = meta.story({
   args: { deadline: 0 },
   play: async ({ canvas, args }) => {
-    await expect(canvas.getByRole('timer')).toHaveTextContent('00:00');
+    await expect(canvas.getByRole('timer', { name: '0 seconds' })).toHaveTextContent('00:00');
     await expect(args.onExpire).toHaveBeenCalledTimes(1);
   },
 });
@@ -42,5 +49,6 @@ export const ReplacedDeadline = meta.story({
     await expect(args.onExpire).toHaveBeenCalledTimes(1);
     await userEvent.click(canvas.getByRole('button', { name: 'New deadline' }));
     await waitFor(() => expect(timer).toHaveTextContent('01:00'));
+    await expect(timer).toHaveAccessibleName('1 minute');
   },
 });

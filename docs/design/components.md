@@ -81,7 +81,7 @@ Use a compact text label or status pill supported by the semantic colors below. 
 | Expired / Canceled / Unavailable | Muted | The share is inaccessible |
 | Upload interrupted / Invalid password | Error | An operation failed and needs attention |
 
-Show actual time remaining as readable text with tabular digits, such as "Retry within 02:45" and "2 retries remaining." Format longer durations with hours where appropriate. Use the effective deadline from the server for the available action. Present dates with an unambiguous date, time and time zone, or identify the displayed time zone globally. Keep absolute expiry and remaining time distinguishable.
+Show actual time remaining as readable text with tabular digits, such as "Retry within 02:45" and "2 retries remaining." Format longer durations with hours where appropriate. Give the timer an accessible name with explicit units, such as “2 minutes 45 seconds”. Keep per-second live announcements off. Use the effective deadline from the server for the available action. Present dates with an unambiguous date, time and time zone, or identify the displayed time zone globally. Keep absolute expiry and remaining time distinguishable.
 
 A visible password delay countdown updates once per second and enables the appropriate action at zero, without reloading the page. Announce the start of a delay and the availability of a new attempt. Preserve transfer state and deadlines when the viewport changes. For a completed download stream, use "File sent" because the server can confirm sending the last byte. Browser-native download UI reports progress and saving independently.
 

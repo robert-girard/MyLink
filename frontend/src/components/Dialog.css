@@ -1,0 +1,27 @@
+.ml-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(var(--ml-form-max), 100% - 2 * var(--ml-page-gutter));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--ml-page-gutter));
+  border: none;
+  border-radius: var(--ml-radius-panel);
+  background: var(--ml-color-surface);
+  color: var(--ml-color-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ml-dialog::backdrop {
+  background: color-mix(in srgb, var(--ml-color-ink) 50%, transparent);
+}
+
+.ml-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ml-space-3);
+}
+
+@media (max-width: 479px) {
+  .ml-dialog__actions > button { width: 100%; }
+}

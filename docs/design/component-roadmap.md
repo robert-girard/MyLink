@@ -48,8 +48,8 @@ Establish the shared controls, visual feedback and basic containers that the sen
 | 9 | [StatusBadge](#statusbadge) | Shared styles | ☑ | ☑ | ☐ | ☐ |
 | 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☐ | ☐ |
 | 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 12 | [EmptyState](#emptystate) | Button | ☐ | ☐ | ☐ | ☐ |
-| 13 | [Dialog](#dialog) | Button, Panel | ☐ | ☐ | ☐ | ☐ |
+| 12 | [EmptyState](#emptystate) | Button | ☑ | ☑ | ☐ | ☐ |
+| 13 | [Dialog](#dialog) | Button, Panel | ☑ | ☑ | ☐ | ☐ |
 
 ### Phase 2 — Authentication and file handoff
 

@@ -1,0 +1,11 @@
+.ml-empty {
+  max-width: var(--ml-text-max);
+  overflow-wrap: anywhere;
+}
+
+.ml-empty p {
+  color: var(--ml-color-muted);
+  margin-top: var(--ml-space-2);
+}
+
+.ml-empty .ml-button { margin-top: var(--ml-space-4); }

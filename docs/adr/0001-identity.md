@@ -29,7 +29,7 @@ flowchart LR
     M --> D
 ```
 
-Production accepts exactly one configured proxy peer. It must overwrite both forwarding headers, redirect HTTP and suppress request logs. Direct HTTP is for loopback development only. Require a custom header on mutations and keep cross-origin access disabled. Return non-cacheable API responses. Keep paths, bodies, headers and SQL values out of application logs.
+Production accepts exactly one configured proxy peer. It must overwrite both forwarding headers and redirect HTTP. Phase 2 suppresses request logs. [ADR 0003](0003-operational-logging.md) defines the follow-up for safe operational logging and optional proxy deployment. Direct HTTP is for loopback development only. Require a custom header on mutations and keep cross-origin access disabled. Return non-cacheable API responses. Keep paths, bodies, headers and SQL values out of application logs.
 
 ### Persistence and trust
 

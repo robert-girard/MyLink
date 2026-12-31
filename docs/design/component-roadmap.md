@@ -80,7 +80,7 @@ Compose the first complete application journeys and verify them through Playwrig
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 24 | [SharePage](#sharepage) | Navigation, Panel, FileDropzone, PasswordInput, Select, Button, UploadProgress, ShareLink, Alert | ☐ | ☐ | ☐ | ☐ |
+| 24 | [SharePage](#sharepage) | Navigation, Panel, FileDropzone, FormField, TextInput, PasswordInput, Select, Button, UploadProgress, ShareLink, Alert | ☐ | ☐ | ☐ | ☐ |
 | 25 | [ReceivePage](#receivepage) | Panel, PasswordInput, PasswordDelay, DownloadPanel, RetryPanel, Button, Alert | ☐ | ☐ | ☐ | ☐ |
 
 ### Phase 4 — Share and account management
@@ -90,14 +90,14 @@ Build the active-share list once, and use its permitted record data and actions 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
 | 26 | [ShareList](#sharelist) | FileSummary, ShareLink, StatusBadge, Dialog, EmptyState, Button, Alert | ☐ | ☐ | ☐ | ☐ |
-| 27 | [MySharesPage](#mysharespage) | Navigation, ShareList, Alert | ☐ | ☐ | ☐ | ☐ |
+| 27 | [MySharesPage](#mysharespage) | Navigation, ShareList, Button, Alert | ☐ | ☐ | ☐ | ☐ |
 | 28 | [AllSharesPage](#allsharespage) | Navigation, ShareList, Alert | ☐ | ☐ | ☐ | ☐ |
 | 29 | [AccountForm](#accountform) | FormField, TextInput, PasswordInput, Checkbox, Button, Alert | ☐ | ☐ | ☐ | ☐ |
 | 30 | [AccountList](#accountlist) | Button, StatusBadge, Dialog, EmptyState, Alert | ☐ | ☐ | ☐ | ☐ |
 | 31 | [AccountsPage](#accountspage) | Navigation, AccountForm, AccountList, Dialog, Alert | ☐ | ☐ | ☐ | ☐ |
 | 32 | [SettingsPage](#settingspage) | Navigation, Panel, FormField, TextInput, Select, Checkbox, Button, Alert | ☐ | ☐ | ☐ | ☐ |
 | 33 | [EventHistory](#eventhistory) | StatusBadge, EmptyState, Alert | ☐ | ☐ | ☐ | ☐ |
-| 34 | [EventHistoryPage](#eventhistorypage) | Navigation, EventHistory, Alert | ☐ | ☐ | ☐ | ☐ |
+| 34 | [EventHistoryPage](#eventhistorypage) | Navigation, EventHistory, FormField, TextInput, Select, Button, Alert | ☐ | ☐ | ☐ | ☐ |
 
 ## Acceptance criteria common to every component
 
@@ -374,11 +374,12 @@ PRD coverage RX-09, DL-05–DL-15, RM-03–RM-06 and T05–T13, T41.
 The signed-in composition of file selection, optional password, lifetime configuration, upload and resulting link.
 
 - A sender can choose or replace one file, see its name, size and estimate, optionally enter a matching password pair and set a positive lifetime up to the provided maximum. The maximum is the default.
+- Label the optional reference as private to the sender. Accept up to 100 characters, show a field error beyond that limit and preserve the value across rotation. Display the share ID separately from ShareLink on success.
 - Selecting a file never submits the upload. Invalid selection, mismatched password or invalid lifetime prevents a request. A valid **Share** activation starts the upload once.
 - The uploading state shows UploadProgress, including **Cancel upload**, while preserving selected file and form data through layout changes. Cancel or interruption produces the appropriate result and displays no link.
 - Successful server completion reveals ShareLink, expiry information and copy action. Limit failures name the applicable limit and allow correction. Session failures return the user to the appropriate sign-in or password-change flow.
 
-PRD acceptance coverage T01–T02, T16–T20, T25, T27, T30–T35, T38 and T40–T43.
+PRD acceptance coverage T01–T02, T16–T20, T25, T27, T30–T35, T38, T40–T43 and T50.
 
 ### ReceivePage
 
@@ -386,19 +387,21 @@ The public composition for a protected, unlocked, active, retryable or unavailab
 
 - An available unprotected share shows DownloadPanel without requiring a MyLink account. A protected share initially shows only a password form; the rendered DOM and accessible names contain no file details.
 - Correct-password response displays the authorized summary and DownloadPanel. An incorrect password displays generic feedback and the server-provided PasswordDelay without revealing file details.
+- Neither share ID nor private reference appears in any recipient state or response, including successful unlock and download.
 - Opening the page, previewing the link, checking a password or changing its layout does not invoke a claim. Download is the explicit initial request. Show browser download progress or supplied progress data.
 - Reflect active-stream, full-send, interrupted, retry, canceled, expired and unavailable responses. Only an authorized retry state renders RetryPanel. A generic unavailable response reveals no file metadata.
 
-PRD acceptance coverage T02–T13, T18, T21, T25, T28–T29, T35, T41–T42. API and integration tests verify metadata protection in page titles, responses and link previews, cookie-based claim exclusivity and stream/removal behavior.
+PRD acceptance coverage T02–T13, T18, T21, T25, T28–T29, T35, T41–T42 and T50. API and integration tests verify metadata protection in page titles, responses and link previews, cookie-based claim exclusivity and stream/removal behavior.
 
 ## Management component acceptance criteria
 
 ### ShareList
 
-The shared responsive list of active shares, using the permitted record data and the relevant actions for its view.
+The shared responsive list of active shares and sender history, using the permitted record data and the relevant actions for its view.
 
-- The sender variant shows each file name, complete link, status and expiry. Copy and Cancel share target the correct record.
-- The administrator variant shows sender, file name, size, status, start time and expiry, with permitted cancellation. Another sender's link, password and file contents are absent from its rendered output and supplied data.
+- The active sender variant shows the share ID, optional reference, file name, complete link, status and expiry. Copy and Cancel share target the correct record.
+- The administrator variant shows share ID, sender, file name, size, status, start time and expiry, with permitted cancellation. Private references and another sender's link, password and file contents are absent from its rendered output and supplied data.
+- The sender history variant uses share ID, optional reference, times, full-send status and removal cause. Exclude active file details and actions. Wrap long references and show a clear fallback for an absent reference.
 - At wider widths show a table when all columns fit; at phone widths show one stacked record per share. Long names and links wrap fully. The selected record and available actions survive responsive changes.
 - Cancel share opens a confirmation that identifies the correct file and consequences. Dismissal preserves the record. Confirm invokes its supplied handler once, success removes the canceled record and failure explains the error.
 - Covers loading, populated, long-record, empty, failure, pending cancellation and restricted-action examples.
@@ -407,20 +410,20 @@ PRD coverage UP-11–UP-12, AC-06–AC-08, DL-15, UI-10–UI-11, T11, T14, T36 a
 
 ### MySharesPage
 
-The signed-in page that retrieves and manages the current sender's active shares.
+The signed-in page for the sender’s **Active** and **History** tabs.
 
-- Displays ShareList populated with the current sender's records and provides copy and cancellation for each authorized share.
+- Displays ShareList populated with the current sender's records and provides copy and cancellation only for active shares. Test keyboard navigation, focus, selection and loading in both tabs.
 - Covers loading, empty, successful cancellation and failed-list/cancellation responses. A removed or expired share is absent when the active list refreshes.
 - The same My shares behavior and record actions remain available at phone, tablet and desktop widths.
 
-PRD acceptance coverage T11, T19 and T36.
+PRD acceptance coverage T11, T19, T21–T24, T36 and T51.
 
 ### AllSharesPage
 
 The administrator's active-share management view.
 
 - Uses the administrator ShareList variant and only exposes its permitted record metadata and cancellation actions.
-- Handles denied access with a generic authorized navigation/error state, and keeps other senders' links, passwords and file contents out of the response and view.
+- Handles denied access with a generic authorized navigation/error state, and keeps private references and other senders' links, passwords and file contents out of the response and view.
 - Canceling a selected share reflects the successful server response in the active list; error feedback remains associated with the correct operation.
 
 PRD acceptance coverage T11, T14 and T37.
@@ -462,32 +465,33 @@ PRD acceptance coverage T11, T15, T20 and T37.
 The administrator form for storage, share limits, timing and event-history retention.
 
 - Displays current server values for global and per-sender active-share limits, maximum file size, total storage, maximum retries, interruption retry time, maximum lifetime, route cooldown and event-history retention.
-- File size and storage use decimal GB with one decimal place and 0.1 GB increments. Time settings show clear units. Retention supports a duration or **No time limit**. Invalid values receive field-level feedback based on the allowed setting ranges.
+- File size and storage use decimal GB with one decimal place and 0.1 GB increments. Time settings show clear units. Share history supports a duration or **No time limit**. Show audit retention separately to root only, with a 90-day default. Invalid values receive field-level feedback based on the allowed setting ranges.
 - Save validates the submitted settings and invokes the handler once. Pending blocks repeated submission, success shows the authoritative server values and feedback, and failure preserves editable input for correction.
 - Covers default, non-default, no-time-limit, invalid, saving, success, rejected and unauthorized examples. Administrator tasks remain available at every width.
 
-PRD coverage LM-01–LM-16, RM-10–RM-12 and T16–T19, T23–T24, T27, T34 and T37. Verify actual byte precision and enforcement of changed limits in server/API integration tests.
+PRD coverage LM-01–LM-16, RM-10–RM-12, AU-04, T16–T19, T23–T24, T27, T34, T37 and T52. Verify actual byte precision and enforcement of changed limits in server/API integration tests.
 
 ### EventHistory
 
-The responsive administrator list of removed-share events and outcomes.
+The responsive list for **Share activity** and **Administrative activity**.
 
-- Shows the retained sender identifier, time the link became available, time of removal, last full-send time when present, full-send outcome and cause of removal.
+- Share activity shows the share ID, sender identifier, time the link became available, time of removal, last full-send time when present, full-send outcome and cause of removal.
 - Covers removal by cancellation, link expiry, retry time limit and retry count limit. Dates, times and time zones are understandable and long sender identifiers wrap.
-- Records contain no file names, sizes, links, password hashes or claim data. A missing last-full-send time is represented clearly.
+- Records contain no references, file names, sizes, links, password hashes or claim data. A missing last-full-send time is represented clearly.
+- Administrative activity shows time, actor and role or server operator, action, target and result. Include denied actions and safe setting changes. No row offers edit or delete.
 - Includes populated, empty, loading and failed-load examples, with equivalent information in table and stacked layouts.
 
-PRD coverage RM-07–RM-12, T21–T24.
+PRD coverage RM-07–RM-12, AU-01–AU-03, T21–T24 and T51.
 
 ### EventHistoryPage
 
 The administrator view that retrieves and displays retained event records through EventHistory.
 
-- Displays only server-authorized event history to administrators. Denied access produces appropriate generic feedback.
+- Show Share activity to administrators and the Administrative activity tab only to root. Support keyboard tab selection, search, filters and no matches. Clear restricted data on loss of permission and provide generic denial feedback.
 - Reflects returned history across loading, populated, empty and failure states. Records removed by retention are absent after refresh.
 - Retention settings remain accessible through SettingsPage. Integration/API tests confirm history expiration and **No time limit** operate independently of the original file's removal.
 
-PRD acceptance coverage T21–T24 and T37.
+PRD acceptance coverage T21–T24, T37, T51 and T52.
 
 ## Release readiness
 

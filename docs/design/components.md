@@ -118,7 +118,9 @@ The public Receive page has MyLink identity and its download task. Use semantic 
 
 Use a table when all meaningful columns and actions fit. Use labeled stacked record cards at narrower component widths. Give file name or account name the strongest type, align numeric columns and use dividers between desktop rows. Keep action groups associated with their record in both layouts. Use at least 12px row spacing and 16px card padding.
 
-Use the same record data and permitted actions across layouts. On My shares, display the full copyable link, share status and expiry. All shares includes the sender, file name, size, status and start/expiry times. Apply the administrator link and file access restrictions in AC-06 and AC-07. Event history contains only the retained sender identifier, event times and outcome specified in RM-07 through RM-09.
+Use the same record data and permitted actions across layouts. In My shares, keep the share ID and private reference visible across Active and History. Only Active includes file details, a copyable link, status, expiry and cancellation. All shares includes the share ID, sender, file name, size, status and start/expiry times. Apply AC-06 and AC-07.
+
+Event history offers Share activity to administrators and Administrative activity to root. Use the [history view rules](../adr/0005-history-and-audit.md) for fields and filters. Keep references out of both views. Make the selected tab and keyboard focus distinct and preserve the selected view across layout changes.
 
 ## Dialogs and irreversible actions
 

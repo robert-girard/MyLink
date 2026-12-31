@@ -13,7 +13,8 @@ Integrate DownloadPanel, RetryPanel and ReceivePage with FileSummary, Button, Al
 1. Recheck availability, unlock and expiry inside the transaction that accepts an attempt. Bind the first claim to a secret in a Secure, HttpOnly cookie. Scope claims and unlocks to immutable share IDs so route reuse cannot transfer access.
 2. Atomically mark one stream active and consume a retry only on accepted retries. Return the attachment from private storage. Track actual send progress, disconnect, idle timeout and explicit cancellation.
 3. Persist stop time, outcome and remaining retries. Resolve cancellation, expiry and exhaustion before scheduling another attempt. When retryable, show the earlier of the retry deadline and link expiry. Ignore obsolete timer callbacks after a retry starts.
-4. Reconcile incomplete work before accepting traffic after restart. Reuse the removal and history operations that handle live transfers. Connect the live Receive page to server state across reloads and rotation.
+4. Correlate starts, interruptions, retries and full sends using the same share ID and distinct request IDs. Keep the ID and reference out of recipient responses, including attachment headers and errors. Preserve the last full-send time even if a later retry fails. Record the final removal cause separately.
+5. Reconcile incomplete work before accepting traffic after restart. Reuse the removal and history operations that handle live transfers. Connect the live Receive page to server state across reloads and rotation.
 
 ## Acceptance criteria
 
@@ -34,4 +35,5 @@ Integrate DownloadPanel, RetryPanel and ReceivePage with FileSummary, Button, Al
 - **T04, T05, T06** — Preview, unlock in two contexts and race Download. Reject the second stream. Change networks, restart from zero with two retries left, then separately test cookie loss.
 - **T07, T08, T09, T10** — Assert the last valid second and exact cutoff after full send and stall. End the fourth attempt both ways. Cross a 15-minute expiry during an active stream.
 - **T12, T13** — Restart during retry 1 with only four minutes left before expiry, then during a separate stream with time for the full interruption window. Also restart while idle in a retry window and during the final attempt.
+- After a full send followed by a failed retry, check history for both the last full transfer and the final cause. Verify the recipient cannot see the ID or reference and that only the ID appears in operational records.
 - **T25, T35, T41** — Run picker through download across the [full matrix](07-release.md#interface-verification), reuse a protected route with a new password, and rotate a device during password delay and retry. Check claim, deadlines and count.

@@ -26,7 +26,7 @@ No new components. Verify all 34 [roadmap entries](../design/component-roadmap.m
 
 ## Interface verification
 
-- **T25, T36, T37, T38, T39** — Run each scenario in Chromium, Firefox and WebKit at **320 × 568**, **390 × 844**, **768 × 1024**, **1280 × 720** and **1920 × 1080** CSS pixels using the [Playwright projects](../../frontend/playwright.config.ts). Check focus, targets and hover independence throughout. Also resize across layout transitions and check reflow at 400% zoom from 1280 CSS pixels.
+- **T25, T36, T37, T38, T39, T51** — Run each scenario in Chromium, Firefox and WebKit at **320 × 568**, **390 × 844**, **768 × 1024**, **1280 × 720** and **1920 × 1080** CSS pixels using the [Playwright projects](../../frontend/playwright.config.ts). Check focus, targets and hover independence throughout. Also resize across layout transitions and check reflow at 400% zoom from 1280 CSS pixels.
 - **T40, T41, T42, T43** — Repeat phone and tablet checks with real picker, rotation, screen keyboard, paste, password manager, clipboard and optional share menu. Record device, orientation, task and result.
 - **T44** — Review each component and applicable state at phone, tablet and desktop widths. Confirm all five viewport comparisons pass in pinned Chromium and review the evidence for every roadmap milestone.
 - **T45** — Combine automated accessibility checks with manual keyboard, screen reader, contrast, motion and reflow review across all pages and roles. Record page, state, applicable WCAG 2.2 A or AA criterion and result. Resolve any failures.
@@ -34,4 +34,5 @@ No new components. Verify all 34 [roadmap entries](../design/component-roadmap.m
 ## Installation and final regression
 
 - **T26** — Install using Docker, upload a known file, replace the container with the same volume and verify the original root and link. Download and compare the bytes. Separately run root recovery, confirm prior sessions fail and repeat restart cases during uploads, streams, cooldowns and retry windows.
-- Require passing evidence for **T01–T45** and the [roadmap release checklist](../design/component-roadmap.md#release-readiness). A built image alone leaves deployment and recovery unverified.
+- Repeat the phase 2a checks with real transfers and both proxy deployments. Verify persistence across rotation and replacement, share ID correlation and absence of sensitive values from operational, proxy and audit output. Verify owner-only references and independent history expiry after downtime.
+- Require passing evidence for **T01–T52** and the [roadmap release checklist](../design/component-roadmap.md#release-readiness). A built image alone leaves deployment and recovery unverified.

@@ -1,6 +1,9 @@
 use std::{env, net::SocketAddr, time::SystemTime};
 
-use backend::AppState;
+use backend::{
+    identity::{validate_name, validate_password, Error},
+    AppState,
+};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -58,21 +61,92 @@ async fn admin(state: &AppState, args: &[String]) -> Result<(), &'static str> {
         [group, command] if group == "admin" && command == "reset-root-password" => None,
         _ => return Err(usage),
     };
-    if name.is_some() == state.has_root().await.map_err(|_| "Cannot read accounts")? {
-        return Err(
-            "Initialization requires an empty installation. Recovery requires an existing root.",
-        );
+    let initialized = state
+        .has_root()
+        .await
+        .map_err(|_| "Cannot read accounts from the database.")?;
+    match (name, initialized) {
+        (Some(_), true) => return Err("Root already exists. Use mylink admin reset-root-password for recovery."),
+        (None, false) => return Err("Root does not exist. Run mylink admin init-root NAME first."),
+        (Some(name), false) => validate_name(name).map_err(|_| {
+            "Invalid account name. Use 1 to 128 UTF-8 bytes without control characters or surrounding whitespace."
+        })?,
+        (None, true) => {}
     }
-    let prompt = |label| rpassword::prompt_password(label).map_err(|_| "Cannot read terminal");
-    let password = prompt("Root password (at least 15 characters): ")?;
-    if password != prompt("Confirm password: ")? {
-        return Err("Passwords do not match.");
-    }
+    let password = read_password(|label| {
+        rpassword::prompt_password(label).map_err(|_| "Cannot read terminal.")
+    })?;
     match name {
         Some(name) => state.init_root(name, password).await,
         None => state.recover_root(password).await,
     }
-    .map_err(|_| "Could not save root. Check account name, password length and database.")?;
-    println!("Root password saved. Previous root sessions revoked.");
+    .map_err(|error| match error {
+        Error::Conflict => "Root or an account with that name already exists.",
+        Error::Missing => "Root account missing. Check the selected database.",
+        Error::Database => "Database write failed. Check write access to the database and its directory, available space and other writers.",
+        Error::Internal => "Could not hash the root password.",
+        _ => "Root account update rejected.",
+    })?;
+    if name.is_some() {
+        println!("Root account created.");
+    } else {
+        println!("Root password saved. Previous root sessions revoked.");
+    }
     Ok(())
+}
+
+fn read_password(
+    mut prompt: impl FnMut(&str) -> Result<String, &'static str>,
+) -> Result<String, &'static str> {
+    loop {
+        let password = prompt("Root password (at least 15 characters): ")?;
+        if password.is_empty() {
+            return Err("No password entered. Canceled without saving.");
+        }
+        if let Err(reason) = validate_password(&password) {
+            eprintln!("{reason}");
+            continue;
+        }
+        if password == prompt("Confirm password: ")? {
+            return Ok(password);
+        }
+        eprintln!("Passwords do not match. Try again.");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_passwords_skip_confirmation_and_mismatch_restarts_entry() {
+        let long = "é".repeat(513);
+        let valid = "é".repeat(15);
+        let mut attempts = [
+            ("Root", "12345678901234"),
+            ("Root", long.as_str()),
+            ("Root", valid.as_str()),
+            ("Confirm", "mismatch"),
+            ("Root", valid.as_str()),
+            ("Confirm", valid.as_str()),
+        ]
+        .into_iter();
+        let result = read_password(|prompt| {
+            let (expected, answer) = attempts.next().unwrap();
+            assert!(prompt.starts_with(expected));
+            Ok(answer.to_owned())
+        });
+        assert_eq!(result.unwrap(), valid);
+        assert!(attempts.next().is_none());
+        assert!(validate_password(&"é".repeat(512)).is_ok());
+    }
+
+    #[test]
+    fn blank_entry_and_terminal_failure_stop_prompting() {
+        assert!(read_password(|_| Ok(String::new())).is_err());
+        assert_eq!(
+            read_password(|_| Err("terminal unavailable")),
+            Err("terminal unavailable")
+        );
+    }
 }

@@ -26,7 +26,7 @@ SeaORM owns database access, and the `backend/migration` crate owns schema migra
 
 ## Docker
 
-Install your TLS certificate chain and key as `fullchain.pem` and `privkey.pem` under `/etc/mylink/tls` or export `MYLINK_TLS_DIR` pointing to a directory containing those files outside the repository. From the repository root, build the image and initialize an empty persistent volume before starting the server. Choose the root name in place of `operator`. Enter a password at the hidden terminal prompts. Account names are case-sensitive, up to 128 UTF-8 bytes, without control characters or surrounding whitespace. Passwords require at least 15 characters and at most 1024 UTF-8 bytes.
+Install your TLS certificate chain and key as `fullchain.pem` and `privkey.pem` under `/etc/mylink/tls` or export `MYLINK_TLS_DIR` pointing to a directory containing those files outside the repository. From the repository root, build the image and initialize an empty persistent volume before starting the server. Choose the root name in place of `operator`. Enter a password at the hidden terminal prompts. Account names are case-sensitive, up to 128 UTF-8 bytes, without control characters or surrounding whitespace. Passwords require at least 15 characters and at most 1024 UTF-8 bytes. Both root commands check the length before asking for confirmation. If the length is invalid or the entries differ, try again at the next prompt. Leave the first entry blank to cancel.
 
 ```sh
 docker compose -f deploy/docker/compose.yaml build

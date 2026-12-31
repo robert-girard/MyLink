@@ -29,3 +29,14 @@ Build [roadmap items 14–17](../design/component-roadmap.md#phase-2--authentica
 
 - **T15** — Compare administrator and root attempts to reset and remove another administrator through the API. Include attempts against root. Repeat through Accounts in phase 6.
 - Verify HTTPS, stored hashes and redacted logs. Test first start, restart, operator recovery, revoked sessions and forced change. Use two clients and two account names to show independent delay counters. Check that untrusted forwarded headers cannot substitute the client IP.
+
+## Delivery plan
+
+Review the stack in order. Each branch builds on the previous one.
+
+1. **Architecture** — [ADR 0001](../adr/0001-identity.md) records the deployment boundary, data model, authorization matrix, sign-in sequence and recovery sequence. Review the installation and session policy before the code.
+2. **Server and deployment** — migrate SQLite, add operator commands, proxy checks, password delays, sessions and account operations. Test direct requests, concurrent attempts, restart, recovery, revocation and T15.
+3. **Production components** — build Navigation, PasswordDelay, LoginForm and ChangePasswordForm in roadmap order. Exercise keyboard and form transitions in Storybook, run accessibility checks and review pinned references at all five sizes.
+4. **Browser integration** — connect React to the real API, exercise reload, delay, mandatory replacement, permitted navigation and logout across the Playwright matrix. Record evidence and outstanding manual checks.
+
+Account management pages are phase 6. The signed-in shell identifies future destinations until their pages land. Phase 3 extends account removal with storage cleanup. Phase 4 reuses the delay policy for protected shares.

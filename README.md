@@ -26,7 +26,23 @@ SeaORM owns database access, and the `backend/migration` crate owns schema migra
 
 ## Docker
 
-From the repository root, build the image and initialize an empty persistent volume before starting the server. Choose the root name in place of `operator`. Enter a password at the hidden terminal prompts. Account names are case-sensitive, up to 128 UTF-8 bytes, without control characters or surrounding whitespace. Passwords require at least 15 characters and at most 1024 UTF-8 bytes.
+Run the following commands from the repository root. The service listens on `127.0.0.1:3000` and keeps SQLite in the named `mylink-data` volume. Back up that volume. Copy `deploy/.env.example` to `deploy/.env` for optional service settings.
+
+### First installation
+
+Choose **one** of the following setup methods. The operator selects the root name. Names are case-sensitive, up to 128 UTF-8 bytes, without surrounding whitespace or control characters. Use a single-line password of at least 15 characters and at most 1024 UTF-8 bytes.
+
+**Mounted secret (recommended).** Provision a UTF-8 password file outside the repository, readable by the container user (UID 10001). A final LF or CRLF is optional. Supply the host path and account name to the [first-start overlay](deploy/docker/bootstrap.yaml).
+
+```sh
+export MYLINK_ROOT_USERNAME=operator
+export MYLINK_ROOT_SECRET_PATH=/etc/mylink/secrets/root_password
+docker compose -f deploy/docker/compose.yaml -f deploy/docker/bootstrap.yaml up -d --build
+```
+
+**Environment variables.** Supply `MYLINK_ROOT_USERNAME` and `MYLINK_ROOT_PASSWORD` through the deployment environment of the MyLink container. For the base Compose file, set them in a private `deploy/.env` and run `docker compose -f deploy/docker/compose.yaml up -d --build`. A mounted file can also be supplied through `MYLINK_ROOT_PASSWORD_FILE` using its path inside the container. Never provide both password settings.
+
+**Interactive CLI.** To initialize manually, build the image and run the command once on the same volume before serving.
 
 ```sh
 docker compose -f deploy/docker/compose.yaml build
@@ -34,7 +50,11 @@ docker compose -f deploy/docker/compose.yaml run --rm mylink mylink admin init-r
 docker compose -f deploy/docker/compose.yaml up -d
 ```
 
-The service refuses to start without root. Repeating initialization cannot replace that account. Copy `deploy/.env.example` to `deploy/.env` if you want to override the container defaults. The service listens on `127.0.0.1:3000` and keeps its SQLite database in the named `mylink-data` volume. Back up this volume to preserve installation data.
+Both root commands check length before confirmation and retry invalid or mismatched entries. Leave the first password entry blank to cancel.
+
+### After setup
+
+Verify that you can sign in, remove the bootstrap settings from your deployment and recreate the service with the base Compose file on the same volume. Run `docker compose -f deploy/docker/compose.yaml up -d --force-recreate mylink` without the overlay. You can now remove the mounted bootstrap file. MyLink skips setup when root exists. Changing bootstrap values cannot reset its password. See [ADR 0002](docs/adr/0002-root-initialization.md) for restart and error scenarios.
 
 ### Production HTTPS
 

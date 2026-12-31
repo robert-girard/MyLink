@@ -1,0 +1,12 @@
+# Add this overlay on first deployment only. Remove it after the first successful start.
+services:
+  mylink:
+    environment:
+      MYLINK_ROOT_USERNAME: ${MYLINK_ROOT_USERNAME:?Choose a root account name}
+      MYLINK_ROOT_PASSWORD_FILE: /run/secrets/mylink_root_password
+    secrets:
+      - mylink_root_password
+
+secrets:
+  mylink_root_password:
+    file: ${MYLINK_ROOT_SECRET_PATH:?Set the host path of the root password file}

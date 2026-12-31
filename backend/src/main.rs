@@ -1,3 +1,5 @@
+mod bootstrap;
+
 use std::{env, net::SocketAddr, time::SystemTime};
 
 use backend::{
@@ -25,8 +27,8 @@ async fn main() {
         }
         return;
     }
-    if !state.has_root().await.expect("read root account") {
-        eprintln!("Run mylink admin init-root NAME before starting MyLink.");
+    if let Err(message) = bootstrap::ensure_root(&state, |key| env::var_os(key)).await {
+        eprintln!("{message}");
         std::process::exit(1);
     }
     let app = state.router("public");
@@ -68,19 +70,23 @@ async fn admin(state: &AppState, args: &[String]) -> Result<(), &'static str> {
         Some(name) => state.init_root(name, password).await,
         None => state.recover_root(password).await,
     }
-    .map_err(|error| match error {
-        Error::Conflict => "Root or an account with that name already exists.",
-        Error::Missing => "Root account missing. Check the selected database.",
-        Error::Database => "Database write failed. Check write access to the database and its directory, available space and other writers.",
-        Error::Internal => "Could not hash the root password.",
-        _ => "Root account update rejected.",
-    })?;
+    .map_err(root_error)?;
     if name.is_some() {
         println!("Root account created.");
     } else {
         println!("Root password saved. Previous root sessions revoked.");
     }
     Ok(())
+}
+
+fn root_error(error: Error) -> &'static str {
+    match error {
+        Error::Conflict => "Root or an account with that name already exists.",
+        Error::Missing => "Root account missing. Check the selected database.",
+        Error::Database => "Database write failed. Check write access to the database and its directory, available space and other writers.",
+        Error::Internal => "Could not hash the root password.",
+        _ => "Root account update rejected.",
+    }
 }
 
 fn read_password(

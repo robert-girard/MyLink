@@ -10,7 +10,7 @@ Build [roadmap items 14–17](../design/component-roadmap.md#phase-2--authentica
 
 ## Implementation
 
-1. Migrate accounts, roles, temporary-password state and revocable sessions. Initialize root once from operator input. Implement the [planned server command](../../README.md#root-administrator-recovery) `mylink admin reset-root-password` using the same hashing and revocation path.
+1. Migrate accounts, roles, temporary-password state and revocable sessions. Initialize root once from [first-start settings or the operator CLI](../adr/0002-root-initialization.md). Implement the [planned server command](../../README.md#root-administrator-recovery) `mylink admin reset-root-password` using the same hashing and revocation path.
 2. Add login, password change and administrator account APIs. Check session, role and target on every request. Provide one account-removal operation that will also terminate transfers when storage lands.
 3. Use salted account password hashes and configure HTTPS through the trusted proxy. Sanitize application and proxy logging, including request paths. Implement reusable password throttling with server deadlines and a separate scope for share passwords.
 4. Wire sign-in and mandatory change screens. Restore the remaining delay after refresh. Test narrow navigation and password entry with the on-screen keyboard.
@@ -34,7 +34,7 @@ Build [roadmap items 14–17](../design/component-roadmap.md#phase-2--authentica
 
 Review the stack in order. Each branch builds on the previous one.
 
-1. **Architecture** — [ADR 0001](../adr/0001-identity.md) records the deployment boundary, data model, authorization matrix, sign-in sequence and recovery sequence. Review the installation and session policy before the code.
+1. **Architecture** — [ADR 0001](../adr/0001-identity.md) records the deployment boundary, data model, authorization matrix, sign-in sequence and recovery sequence. Review [ADR 0002](../adr/0002-root-initialization.md) for the initialization flow, deployment scenarios and recovery boundary.
 2. **Server and deployment** — migrate SQLite, add operator commands, proxy checks, password delays, sessions and account operations. Test direct requests, concurrent attempts, restart, recovery, revocation and T15.
 3. **Production components** — build Navigation, PasswordDelay, LoginForm and ChangePasswordForm in roadmap order. Exercise keyboard and form transitions in Storybook, run accessibility checks and review pinned references at all five sizes.
 4. **Browser integration** — connect React to the real API, exercise reload, delay, mandatory replacement, permitted navigation and logout across the Playwright matrix. Record evidence and outstanding manual checks.

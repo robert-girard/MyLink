@@ -371,3 +371,6 @@ async fn t15_only_root_manages_an_administrator_and_nobody_manages_root() {
     .await;
     s.api("GET", "accounts", &alice, json!(null), 403).await;
 }
+
+#[path = "identity/audit.rs"]
+mod audit;

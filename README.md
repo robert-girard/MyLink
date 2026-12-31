@@ -99,3 +99,9 @@ Service records include Unix time in milliseconds (`time_ms`), `level`, `operati
 | Outcomes | `ok`, `redirect`, `missing`, `denied`, `throttled`, `rejected` or `failure` |
 
 The server ignores `RUST_LOG`. Raw URLs, headers, bodies, credentials, SQL and user-supplied labels are excluded. The interactive CLI keeps its terminal prompts and diagnostics. See [ADR 0003](docs/adr/0003-operational-logging.md) for correlation and retention.
+
+### Administrative audit
+
+SQLite records root setup and recovery as server operator actions. Account creation, password resets, promotions, demotions and removals use the actor’s ID and role at the time of the change. Targets use stable IDs. Removing an account preserves the earlier records. Installing the migration on an existing database starts the audit trail at upgrade.
+
+A failed audit insert prevents the administrative mutation and session revocation from committing. Administrative authorization denials are recorded separately after rollback. Unauthenticated callers are marked anonymous. Transport and malformed request failures appear in the operational logs. Ordinary sign-ins and first-login password changes are outside the administrative audit.

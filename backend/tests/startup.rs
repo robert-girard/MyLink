@@ -166,3 +166,51 @@ async fn root_is_unique_persistent_and_recoverable() {
     state.recover_root(password.into()).await.unwrap();
     assert_ne!(hash, inspect(&state, 0).await);
 }
+
+#[tokio::test]
+async fn migrate_identity_installation_and_require_an_audit_write_for_root() {
+    use sea_orm::Database;
+    let root = tempdir().unwrap();
+    let db_path = root.path().join("db");
+    std::fs::create_dir(&db_path).unwrap();
+    let url = format!("sqlite://{}/mylink.db?mode=rwc", db_path.display());
+    let db = Database::connect(url).await.unwrap();
+    Migrator::up(&db, Some(1)).await.unwrap();
+    db.execute_unprepared(
+        "INSERT INTO accounts(name,role,password_hash,temporary)
+        VALUES('existing','sender','synthetic',1)",
+    )
+    .await
+    .unwrap();
+    db.close().await.unwrap();
+
+    let state = start(&root).await;
+    state
+        .database
+        .execute_unprepared(
+            "CREATE TRIGGER ignore_audit BEFORE INSERT ON audit_events
+        BEGIN SELECT RAISE(IGNORE); END",
+        )
+        .await
+        .unwrap();
+    assert!(state
+        .init_root("first", "synthetic root password".into())
+        .await
+        .is_err());
+    assert!(!state.has_root().await.unwrap());
+    state
+        .database
+        .execute_unprepared("DROP TRIGGER ignore_audit")
+        .await
+        .unwrap();
+    assert_eq!(
+        state
+            .init_root("existing", "synthetic root password".into())
+            .await,
+        Err(backend::identity::Error::Conflict)
+    );
+    state
+        .init_root("first", "synthetic root password".into())
+        .await
+        .unwrap();
+}

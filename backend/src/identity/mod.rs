@@ -16,6 +16,7 @@ macro_rules! sql {
 }
 
 mod accounts;
+mod audit;
 pub(crate) mod delay;
 mod password;
 pub use password::validate_password;
@@ -79,8 +80,8 @@ impl AppState {
     pub async fn init_root(&self, name: &str, secret: String) -> Result<(), Error> {
         validate_name(name)?;
         let hash = password::hash(secret).await?;
-        let inserted = self
-            .database
+        let tx = self.write_transaction().await?;
+        let inserted = tx
             .execute_raw(sql!(
                 "INSERT INTO accounts(name,role,password_hash,temporary) VALUES(?,'root',?,0)
              ON CONFLICT DO NOTHING",
@@ -91,7 +92,12 @@ impl AppState {
         if inserted.rows_affected() == 0 {
             return Err(Error::Conflict);
         }
-        Ok(())
+        self.commit_action(
+            tx,
+            None,
+            audit::Action::Initialize(inserted.last_insert_id() as i64),
+        )
+        .await
     }
 
     pub async fn recover_root(&self, secret: String) -> Result<(), Error> {
@@ -103,8 +109,8 @@ impl AppState {
             .ok_or(Error::Missing)?
             .try_get("", "id")?;
         password::replace(&tx, id, hash, false).await?;
-        tx.commit().await?;
-        Ok(())
+        self.commit_action(tx, None, audit::Action::Recover(id))
+            .await
     }
 
     async fn write_transaction(&self) -> Result<DatabaseTransaction, Error> {

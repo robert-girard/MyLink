@@ -23,6 +23,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         move || *clock.lock().unwrap(),
     )
     .await?;
+    state
+        .init_root("operator", "synthetic operator password".into())
+        .await
+        .expect("initialize test operator");
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     println!("http://{}", listener.local_addr()?);
 

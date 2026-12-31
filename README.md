@@ -81,3 +81,15 @@ For creation or reset, include a `password` to choose the temporary secret. Othe
 ### Root administrator recovery
 
 Run `docker compose -f deploy/docker/compose.yaml exec -it mylink mylink admin reset-root-password` from the repository root. Enter and confirm a permanent replacement password. This revokes every existing root session on the persistent database. Only an operator with server access can perform recovery. No HTTP endpoint accepts root reset requests.
+
+### Operational logs
+
+The server emits one JSON line on stdout for each startup result and each HTTP response. Service records include Unix time in milliseconds (`time_ms`), `level`, `operation` and a fixed `result`. HTTP records add a fresh random `request_id`, allowlisted `method`, numeric `status` and `duration_ms` to response headers. This timing measures handler completion. A future file transfer needs its own completion event.
+
+| Input | Operations or results |
+| --- | --- |
+| Service | Storage, bootstrap, listener, serving and panic failures use fixed messages. Successful startup emits `server.start` with `listening`. |
+| Requests | Health, login, delay, session, logout, password replacement and account operations use fixed operation names. Static and unknown paths use `http.fallback`. Unknown methods become `OTHER`. |
+| Outcomes | `ok`, `redirect`, `missing`, `denied`, `throttled`, `rejected` or `failure` |
+
+The server ignores `RUST_LOG`. Raw URLs, headers, bodies, credentials, SQL and user-supplied labels are excluded. The interactive CLI keeps its terminal prompts and diagnostics. See [ADR 0003](docs/adr/0003-operational-logging.md) for correlation and retention.

@@ -1,4 +1,5 @@
 mod bootstrap;
+mod operations;
 
 use std::{env, net::SocketAddr, time::SystemTime};
 
@@ -6,54 +7,75 @@ use backend::{
     identity::{validate_name, validate_password, Error},
     AppState,
 };
-use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
-async fn main() {
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::new("off,backend=info"))
-        .init();
+async fn main() -> std::process::ExitCode {
+    // Panic payloads and library Debug output can contain credentials or raw SQL.
+    std::panic::set_hook(Box::new(|_| operations::failure("process", "panic")));
+    let args: Vec<_> = env::args_os().skip(1).collect();
+    let interactive = !args.is_empty();
+    match run(args).await {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err((operation, message)) => {
+            if interactive {
+                eprintln!("{message}");
+            } else {
+                operations::failure(operation, message);
+            }
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
 
+async fn run(args: Vec<std::ffi::OsString>) -> Result<(), (&'static str, &'static str)> {
     let database_url = env::var("MYLINK_DATABASE_URL")
         .unwrap_or_else(|_| "sqlite://data/mylink.db?mode=rwc".to_owned());
     let mut state = AppState::initialize(&database_url, "data/files".into(), SystemTime::now)
         .await
-        .expect("initialize MyLink storage and apply migrations");
-    let args: Vec<_> = env::args().skip(1).collect();
+        .map_err(|_| ("storage.open", "Check storage permissions and migrations."))?;
     if !args.is_empty() {
-        if let Err(message) = admin(&state, &args).await {
-            eprintln!("{message}");
-            std::process::exit(1);
-        }
-        return;
+        let args = args
+            .into_iter()
+            .map(|arg| arg.into_string())
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|_| ("admin.cli", "Expected UTF-8 arguments."))?;
+        return admin(&state, &args)
+            .await
+            .map_err(|message| ("admin.cli", message));
     }
-    if let Err(message) = bootstrap::ensure_root(&state, |key| env::var_os(key)).await {
-        eprintln!("{message}");
-        std::process::exit(1);
-    }
+    bootstrap::ensure_root(&state, |key| env::var_os(key))
+        .await
+        .map_err(|message| ("root.bootstrap", message))?;
 
     let address: SocketAddr = env::var("MYLINK_LISTEN_ADDRESS")
         .unwrap_or_else(|_| "127.0.0.1:3000".to_owned())
         .parse()
-        .expect("valid listen address");
+        .map_err(|_| ("server.start", "Invalid listen address."))?;
     state.proxy = env::var("MYLINK_TRUSTED_PROXY")
         .ok()
-        .map(|value| value.parse().expect("valid proxy IP"));
-    assert!(
-        state.proxy.is_some() || address.ip().is_loopback(),
-        "Configure MYLINK_TRUSTED_PROXY for non-loopback listeners"
-    );
-    let app = state.router("public");
+        .map(|value| value.parse())
+        .transpose()
+        .map_err(|_| ("server.start", "Invalid trusted proxy IP."))?;
+    if state.proxy.is_none() && !address.ip().is_loopback() {
+        return Err((
+            "server.start",
+            "Configure MYLINK_TRUSTED_PROXY for non-loopback listeners.",
+        ));
+    }
+    // The outer layer also sees rejections from the transport guard.
+    let app = state
+        .router("public")
+        .layer(axum::middleware::from_fn(operations::record));
     let listener = tokio::net::TcpListener::bind(address)
         .await
-        .expect("bind HTTP listener");
-    tracing::info!(%address, "MyLink server listening");
+        .map_err(|_| ("server.bind", "Cannot bind HTTP listener."))?;
+    operations::listening();
     axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .await
-    .expect("serve HTTP");
+    .map_err(|_| ("server.serve", "HTTP server failed."))
 }
 
 async fn admin(state: &AppState, args: &[String]) -> Result<(), &'static str> {

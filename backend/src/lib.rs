@@ -1,3 +1,4 @@
+pub mod identity;
 use std::{
     path::{Path, PathBuf},
     sync::Arc,
@@ -8,7 +9,7 @@ use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
 use mylink_migration::{Migrator, MigratorTrait};
 use sea_orm::{Database, DatabaseConnection};
 use serde::Serialize;
-use tower_http::{services::ServeDir, trace::TraceLayer};
+use tower_http::services::ServeDir;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -50,7 +51,6 @@ impl AppState {
             .route("/api/health", get(health))
             .fallback_service(ServeDir::new(public))
             .with_state(self)
-            .layer(TraceLayer::new_for_http())
     }
 }
 

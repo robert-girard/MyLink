@@ -121,3 +121,43 @@ async fn all_state_clones_use_the_scenario_clock() {
     assert_eq!(other.now(), start + Duration::from_secs(60));
     assert_eq!(state.now(), other.now());
 }
+
+#[tokio::test]
+async fn root_is_unique_persistent_and_recoverable() {
+    use backend::identity::Error;
+    use sea_orm::{DbBackend, Statement};
+    let root = tempdir().unwrap();
+    let state = start(&root).await;
+    let password = "synthetic test password";
+    assert!(!state.has_root().await.unwrap());
+    assert_eq!(
+        state.init_root("root", "short".into()).await,
+        Err(Error::Invalid)
+    );
+    state.init_root("operator", password.into()).await.unwrap();
+    state
+        .database
+        .execute_unprepared("INSERT INTO sessions VALUES ('old',1,9999999999999)")
+        .await
+        .unwrap();
+    state.database.close().await.unwrap();
+
+    let state = start(&root).await;
+    assert!(state.has_root().await.unwrap());
+    assert_eq!(
+        state.init_root("other", password.into()).await,
+        Err(Error::Conflict)
+    );
+    async fn inspect(state: &AppState, sessions: i64) -> String {
+        let row = state.database.query_one_raw(Statement::from_string(DbBackend::Sqlite,
+            "SELECT name,password_hash,(SELECT count(*) FROM sessions) AS active FROM accounts WHERE role='root'"
+        )).await.unwrap().unwrap();
+        assert_eq!(row.try_get::<String>("", "name").unwrap(), "operator");
+        assert_eq!(row.try_get::<i64>("", "active").unwrap(), sessions);
+        row.try_get("", "password_hash").unwrap()
+    }
+    let hash = inspect(&state, 1).await;
+    assert!(hash.starts_with("$argon2id$") && !hash.contains(password));
+    state.recover_root(password.into()).await.unwrap();
+    assert_ne!(hash, inspect(&state, 0).await);
+}

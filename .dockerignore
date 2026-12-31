@@ -9,3 +9,9 @@ frontend/test-results
 backend/target
 data
 target
+
+.env
+deploy/.env
+backend/data
+**/*.pem
+**/*.key

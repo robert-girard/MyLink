@@ -8,7 +8,7 @@ One self-hosted MyLink service owns a persistent SQLite volume. An operator must
 
 ## Decision
 
-Keep identity in Axum and SQLite. Run an explicit, interactive initialization command before first serve. Refuse to serve an uninitialized database. Restart reads the existing root. No bootstrap password travels in arguments, image layers or the service environment.
+Keep identity in Axum and SQLite. [ADR 0002](0002-root-initialization.md) defines first-start initialization from a mounted secret or an environment variable. An operator may also initialize root interactively before startup. Check SQLite first and ignore all bootstrap settings once root exists. Refuse to serve an uninitialized database. Keep recovery exclusively in the server CLI.
 
 ```mermaid
 flowchart LR
@@ -18,6 +18,8 @@ flowchart LR
     A --> S[Session and permissions]
     S --> M[Account operations]
     O[Operator terminal] --> C[Initialize or recover root]
+    E[First-start configuration] -->|Only if root is absent| I[Initialize root]
+    I --> H
     C --> H[Password service]
     L --> H
     M --> H
@@ -103,7 +105,7 @@ On refresh, React asks for the session. For a failed login it remembers only the
 | Sender | Inspect session and sign out. Share and My shares follow in later phases |
 | Administrator | Sender tasks, list and create accounts, promote, reset or remove a sender |
 | Root | Administrator tasks plus demote, reset or remove another administrator |
-| Server operator | Initialize root once and reset its password through the CLI |
+| Server operator | Choose root at first deployment or through the CLI. Recover its password through the CLI only |
 
 No HTTP operation removes, demotes or resets root. The UI derives destinations from the returned role and temporary flag. Hidden controls confer no authority.
 

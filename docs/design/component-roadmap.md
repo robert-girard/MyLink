@@ -39,21 +39,21 @@ Establish the shared controls, visual feedback and basic containers that the sen
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 1 | [Button](#button) | Shared styles | ☑ | ☑ | ☑ | ☐ |
-| 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☑ | ☐ |
-| 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☑ | ☐ |
-| 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☑ | ☑ | ☐ | ☐ |
+| 1 | [Button](#button) | Shared styles | ☑ | ☑ | ☑ | ☑ |
+| 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☑ | ☑ |
+| 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☑ | ☑ |
+| 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☑ | ☑ | ☐ | ☑ |
 | 5 | [Select](#select) | FormField | ☑ | ☑ | ☑ | ☐ |
 | 6 | [Checkbox](#checkbox) | FormField | ☑ | ☑ | ☑ | ☐ |
-| 7 | [Panel](#panel) | Shared styles | ☑ | ☑ | ☑ | ☐ |
-| 8 | [Alert](#alert) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 7 | [Panel](#panel) | Shared styles | ☑ | ☑ | ☑ | ☑ |
+| 8 | [Alert](#alert) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 9 | [StatusBadge](#statusbadge) | Shared styles | ☑ | ☑ | ☑ | ☐ |
 | 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☑ | ☐ |
-| 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 12 | [EmptyState](#emptystate) | Button | ☑ | ☑ | ☑ | ☐ |
 | 13 | [Dialog](#dialog) | Button, Panel | ☑ | ☑ | ☑ | ☐ |
 
-PasswordInput still needs [T42](../../PRD.md#responsive-interface-tests) password-manager entry on a phone and tablet. All App checks await consuming workflows.
+PasswordInput still needs [T42](../../PRD.md#responsive-interface-tests) password-manager entry on a phone and tablet. The sign-in and password replacement flows verify Button, FormField, TextInput, PasswordInput, Panel, Alert and Countdown in the app. See [phase 2 evidence](../implementation/02-identity.md#review-and-verification-evidence).
 
 ### Phase 2 — Authentication and file handoff
 
@@ -61,10 +61,10 @@ Build the reusable MyLink patterns needed for signing in, sharing one file and r
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 14 | [Navigation](#navigation) | Button | ☑ | ☑ | ☐ | ☐ |
-| 15 | [PasswordDelay](#passworddelay) | Countdown, Alert | ☑ | ☑ | ☐ | ☐ |
-| 16 | [LoginForm](#loginform) | TextInput, PasswordInput, FormField, Button, Alert, PasswordDelay | ☑ | ☑ | ☐ | ☐ |
-| 17 | [ChangePasswordForm](#changepasswordform) | PasswordInput, FormField, Button, Alert | ☑ | ☑ | ☐ | ☐ |
+| 14 | [Navigation](#navigation) | Button | ☑ | ☑ | ☐ | ☑ |
+| 15 | [PasswordDelay](#passworddelay) | Countdown, Alert | ☑ | ☑ | ☐ | ☑ |
+| 16 | [LoginForm](#loginform) | TextInput, PasswordInput, FormField, Button, Alert, PasswordDelay | ☑ | ☑ | ☐ | ☑ |
+| 17 | [ChangePasswordForm](#changepasswordform) | PasswordInput, FormField, Button, Alert | ☑ | ☑ | ☐ | ☑ |
 | 18 | [FileSummary](#filesummary) | Shared styles | ☐ | ☐ | ☐ | ☐ |
 | 19 | [FileDropzone](#filedropzone) | Button, FormField, FileSummary, Alert | ☐ | ☐ | ☐ | ☐ |
 | 20 | [UploadProgress](#uploadprogress) | FileSummary, ProgressBar, Button, Alert | ☐ | ☐ | ☐ | ☐ |

@@ -1,0 +1,7 @@
+.ml-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ml-space-4);
+}
+.ml-identity > button { margin-top: var(--ml-space-2); }
+.ml-identity > p { color: var(--ml-color-muted); }

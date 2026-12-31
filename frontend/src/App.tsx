@@ -31,6 +31,32 @@ export default function App() {
     return () => { ignore = true; };
   }, []);
 
+  // Android can keep the old scroll position when rotation resizes the keyboard.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    let frame: number;
+    function revealField() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (!(field instanceof HTMLInputElement)) return;
+        const bounds = field.getBoundingClientRect();
+        const top = viewport?.offsetTop ?? 0;
+        const bottom = top + (viewport?.height ?? innerHeight);
+        if (bounds.top < top || bounds.bottom > bottom) {
+          field.scrollIntoView({ block: 'center', inline: 'nearest' });
+        }
+      });
+    }
+    window.addEventListener('resize', revealField);
+    viewport?.addEventListener('resize', revealField);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', revealField);
+      viewport?.removeEventListener('resize', revealField);
+    };
+  }, []);
+
   function signedIn(account?: Session) {
     setSession(account);
     setDelay(undefined);

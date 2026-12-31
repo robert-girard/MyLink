@@ -39,8 +39,7 @@ test('sign in with a short viewport, navigate as root and revoke the cookie', as
   await expect(password).toHaveAttribute('autocomplete', 'current-password');
   await password.fill(operator.password);
   await page.setViewportSize({ width: size.width, height: 300 });
-  await password.scrollIntoViewIfNeeded();
-  await expect(password).toBeInViewport();
+  await expect(password).toBeInViewport({ ratio: 1 });
   await expect(password).toHaveValue(operator.password);
   await layout(page);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -80,6 +79,13 @@ test('temporary sign-in survives reload and replacement unlocks sender routes on
   await expect(first).toBeFocused();
   await first.fill('permanent password');
   await second.fill('permanent password');
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 1120, height: 206 });
+  await expect(second).toBeFocused();
+  await expect(second).toBeInViewport({ ratio: 1 });
+  await expect(first).toHaveValue('permanent password');
+  await expect(second).toHaveValue('permanent password');
+  await page.setViewportSize(size);
   await layout(page);
   await second.press('Enter');
   await expect(page.getByRole('heading', { name: 'Share', exact: true })).toBeVisible();

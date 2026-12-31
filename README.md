@@ -8,7 +8,7 @@ MyLink is a self-hostable, temporary file sharing service. Product requirements 
 - Storybook: `cd frontend && npm run storybook`
 - Playwright: `cd frontend && npx playwright install chromium firefox webkit && npm run test:e2e`
 - Storybook visual regression: `cd frontend && npm run test:visual:docker` (see [visual verification](docs/design/component-roadmap.md#visual-verification) for creating and reviewing references)
-- Backend: `cd backend && cargo run -p backend -- admin init-root operator` once, then `cargo run -p backend` (listens on `0.0.0.0:3000` and creates `data/mylink.db`)
+- Backend: `cd backend && cargo run -p backend -- admin init-root operator` once, then `cargo run -p backend` (listens on `127.0.0.1:3000` and creates `data/mylink.db`)
 
 The backend exposes `GET /api/health`. The Vite dev server proxies `/api` requests to the backend. Rust and Cargo 1.94 or newer are required.
 
@@ -26,7 +26,7 @@ SeaORM owns database access, and the `backend/migration` crate owns schema migra
 
 ## Docker
 
-From the repository root, build the image and initialize an empty persistent volume before starting the server. Choose the root name in place of `operator`. Enter a password at the hidden terminal prompts. Account names are case-sensitive, up to 128 UTF-8 bytes, without control characters or surrounding whitespace. Passwords require at least 15 characters and at most 1024 UTF-8 bytes.
+Install your TLS certificate chain and key as `fullchain.pem` and `privkey.pem` under `/etc/mylink/tls` or export `MYLINK_TLS_DIR` pointing to a directory containing those files outside the repository. From the repository root, build the image and initialize an empty persistent volume before starting the server. Choose the root name in place of `operator`. Enter a password at the hidden terminal prompts. Account names are case-sensitive, up to 128 UTF-8 bytes, without control characters or surrounding whitespace. Passwords require at least 15 characters and at most 1024 UTF-8 bytes.
 
 ```sh
 docker compose -f deploy/docker/compose.yaml build
@@ -34,11 +34,17 @@ docker compose -f deploy/docker/compose.yaml run --rm mylink mylink admin init-r
 docker compose -f deploy/docker/compose.yaml up -d
 ```
 
-The service refuses to start without root. Repeating initialization cannot replace that account. Copy `deploy/.env.example` to `deploy/.env` if you want to override the container defaults. The service listens on `127.0.0.1:3000` and keeps its SQLite database in the named `mylink-data` volume. Back up this volume to preserve installation data.
+The service refuses to start without root. Repeating initialization cannot replace that account. Copy `deploy/.env.example` to `deploy/.env` if you want to override the container defaults. The service keeps its SQLite database in the named `mylink-data` volume. Back up this volume to preserve installation data.
 
 ### Production HTTPS
 
-Terminate HTTPS at an external reverse proxy. Keep MyLink reachable only from that proxy and forward the original scheme and client IP through trusted proxy headers. The current Compose port binding is loopback-only, suitable for a reverse proxy running on the Docker host. If the proxy runs in another container, attach both services to a private Docker network and do not publish MyLink's port publicly. The proxy must handle certificates and redirect HTTP requests to HTTPS. MyLink must only trust forwarded headers from the configured proxy.
+Compose publishes only Nginx on ports 80 and 443. It redirects HTTP, terminates TLS and overwrites the scheme and client IP. Keep this proxy at the network edge. The private subnet is `172.30.53.0/24`. If changing it, update both static addresses and `MYLINK_TRUSTED_PROXY` together. The proxy suppresses request and error logs that may contain sensitive paths. Check certificate renewal and service health separately.
+
+For an external proxy, keep Axum private and set `MYLINK_TRUSTED_PROXY` to the exact connecting IP. Overwrite `X-Forwarded-Proto` with `https` and `X-Forwarded-For` with a single client IP as in [nginx.conf](deploy/docker/nginx.conf). Direct HTTP without a trusted proxy is limited to loopback development. It ignores forwarded headers and uses a separate development cookie.
+
+### Identity API
+
+Send JSON with `X-MyLink: 1` on mutations. `POST /api/login` takes `name` and `password`. Success sets a 24-hour session cookie and returns the same account fields as `GET /api/session` (id, name, role and temporary). A 429 response gives `now` and `deadline` as Unix milliseconds. `POST /api/delay` reads those times for a name without checking a password. `POST /api/logout` revokes the current session.
 
 ### Root administrator recovery
 

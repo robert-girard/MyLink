@@ -11,7 +11,7 @@ async fn main() {
 
     let database_url = env::var("MYLINK_DATABASE_URL")
         .unwrap_or_else(|_| "sqlite://data/mylink.db?mode=rwc".to_owned());
-    let state = AppState::initialize(&database_url, "data/files".into(), SystemTime::now)
+    let mut state = AppState::initialize(&database_url, "data/files".into(), SystemTime::now)
         .await
         .expect("initialize MyLink storage and apply migrations");
     let args: Vec<_> = env::args().skip(1).collect();
@@ -26,17 +26,29 @@ async fn main() {
         eprintln!("Run mylink admin init-root NAME before starting MyLink.");
         std::process::exit(1);
     }
-    let app = state.router("public");
 
     let address: SocketAddr = env::var("MYLINK_LISTEN_ADDRESS")
-        .unwrap_or_else(|_| "0.0.0.0:3000".to_owned())
+        .unwrap_or_else(|_| "127.0.0.1:3000".to_owned())
         .parse()
         .expect("valid listen address");
+    state.proxy = env::var("MYLINK_TRUSTED_PROXY")
+        .ok()
+        .map(|value| value.parse().expect("valid proxy IP"));
+    assert!(
+        state.proxy.is_some() || address.ip().is_loopback(),
+        "Configure MYLINK_TRUSTED_PROXY for non-loopback listeners"
+    );
+    let app = state.router("public");
     let listener = tokio::net::TcpListener::bind(address)
         .await
         .expect("bind HTTP listener");
     tracing::info!(%address, "MyLink server listening");
-    axum::serve(listener, app).await.expect("serve HTTP");
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .expect("serve HTTP");
 }
 
 async fn admin(state: &AppState, args: &[String]) -> Result<(), &'static str> {

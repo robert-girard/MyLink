@@ -1,0 +1,38 @@
+.ml-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ml-space-3);
+  min-height: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-progress span {
+  min-width: 5ch;
+  text-align: end;
+}
+
+.ml-progress__track {
+  height: var(--ml-progress-height);
+  overflow: hidden;
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-color-progress-track);
+  outline: var(--ml-border-width) solid var(--ml-color-outline);
+}
+
+.ml-progress__track > div {
+  height: 100%;
+  background: var(--ml-color-action);
+}
+
+.ml-progress__track:not([aria-valuenow]) {
+  grid-column: 1 / -1;
+  background: repeating-linear-gradient(120deg,
+    var(--ml-color-action) 0 var(--ml-space-2),
+    var(--ml-color-progress-track) var(--ml-space-2) var(--ml-space-4));
+}
+
+@media (forced-colors: active) {
+  .ml-progress__track > div { background: Highlight; }
+  .ml-progress__track:not([aria-valuenow]) { outline-style: dashed; }
+}

@@ -1,0 +1,37 @@
+@import '../../docs/design/tokens.css';
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('../../docs/design/fonts/AtkinsonHyperlegibleNext.ttf') format('truetype');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: var(--ml-weight-regular) var(--ml-type-body) / var(--ml-leading-body) var(--ml-font-family);
+  color: var(--ml-color-ink);
+  background: var(--ml-color-canvas);
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: var(--ml-leading-heading); }
+h1 { font-size: var(--ml-type-page); }
+h2 { font-size: var(--ml-type-section); }
+a { color: var(--ml-color-action); text-decoration: underline; }
+
+:focus-visible {
+  outline: var(--ml-focus-width) solid var(--ml-color-focus);
+  outline-offset: var(--ml-focus-offset);
+}
+
+@media (min-width: 768px) {
+  h1 { font-size: var(--ml-type-page-wide); }
+}

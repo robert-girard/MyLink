@@ -1,0 +1,40 @@
+.ml-field {
+  min-width: 0;
+  text-align: start;
+}
+
+.ml-field label {
+  display: block;
+  margin-bottom: var(--ml-space-2);
+  font-weight: var(--ml-weight-semibold);
+}
+
+.ml-field p {
+  margin-top: var(--ml-space-1);
+  font-size: var(--ml-type-detail);
+  color: var(--ml-color-muted);
+}
+
+.ml-field .ml-field__error {
+  color: var(--ml-color-error);
+  white-space: pre-line;
+}
+
+.ml-field :is(input:not([type='checkbox']), select) {
+  background: var(--ml-color-surface);
+  border: var(--ml-border-width) solid var(--ml-color-outline);
+  color: var(--ml-color-ink);
+  border-radius: var(--ml-radius-control);
+  font: inherit;
+  min-height: var(--ml-control-min-size);
+  min-width: 0;
+  width: 100%;
+  padding-inline: var(--ml-space-3);
+}
+
+.ml-field :is(input, select)[aria-invalid] { border-color: var(--ml-color-error); }
+.ml-field :is(input, select):disabled {
+  background: var(--ml-color-disabled);
+  color: var(--ml-color-muted);
+  opacity: 1;
+}

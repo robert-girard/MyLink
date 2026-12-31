@@ -12,7 +12,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:visual": "npm run build-storybook && playwright test --config playwright.visual.config.ts",
-    "test:visual:docker": "bash scripts/test-visual-docker.sh"
+    "test:visual:docker": "bash scripts/test-visual-docker.sh",
+    "test:stories": "storybook tools test run --json | node scripts/check-stories.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

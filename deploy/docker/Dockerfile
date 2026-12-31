@@ -3,6 +3,7 @@ WORKDIR /workspace/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
+COPY docs/design/ /workspace/docs/design/
 RUN npm run build
 
 FROM rust:1.94-bookworm AS backend-build
@@ -20,6 +21,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=backend-build /workspace/backend/target/release/backend /usr/local/bin/mylink
 COPY --from=frontend-build /workspace/frontend/dist ./public
+COPY docs/design/fonts/OFL.txt ./public/Atkinson-OFL.txt
 RUN mkdir -p /app/data && chown -R 10001:10001 /app
 USER 10001:10001
 ENV MYLINK_LISTEN_ADDRESS=0.0.0.0:3000

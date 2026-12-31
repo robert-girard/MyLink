@@ -6,7 +6,7 @@ This document defines the planned React components for Release 1, their creation
 
 The inventory covers the agreed foundation and MyLink components, plus the forms and page compositions that exercise them. Release 1 handles one file per share and one browser-profile claim, with retries governed by the server. Account access and administration follow the specific permissions in the PRD.
 
-The HTML showcase and the Vite/Storybook starter examples are design references and scaffolding. At the start of this roadmap, no MyLink production component has been verified against the criteria below.
+The HTML showcase and the Vite/Storybook starter examples are design references and scaffolding. Production component and story files live together in [frontend/src/components](../../frontend/src/components/) as `Name.tsx` and `Name.stories.tsx`. Each implementation PR records verification. Leave Tested open until CI and applicable manual checks are confirmed, and App until a consuming workflow is verified.
 
 ## Creation checklist
 
@@ -25,11 +25,11 @@ Record the component source path, story path, test evidence and consuming app lo
 
 ### Prerequisites
 
-- [ ] Load the design tokens, local font and shared base styles in the application and Storybook.
-- [ ] Ensure Storybook exposes the 320px small-phone, 390px phone, 768px tablet, 1280px desktop and 1920px wide-desktop previews from the PRD.
+- [x] Load the design tokens, local font and shared base styles in the application and Storybook.
+- [x] Ensure Storybook exposes the 320px small-phone, 390px phone, 768px tablet, 1280px desktop and 1920px wide-desktop previews from the PRD.
 - [ ] Establish a repeatable Storybook browser-test and accessibility-check command in the existing Vitest setup and run it in CI.
 - [ ] Establish Playwright screenshot comparisons of Storybook states and run them in CI. See [visual verification](#visual-verification).
-- [ ] Confirm the production component location and story naming convention. Stories import the same React implementations used by application pages.
+- [x] Confirm the production component location and story naming convention. Stories import the same React implementations used by application pages.
 
 ### Phase 1 — Foundation components
 
@@ -37,9 +37,9 @@ Establish the shared controls, visual feedback and basic containers that the sen
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 1 | [Button](#button) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 2 | [FormField](#formfield) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 3 | [TextInput](#textinput) | FormField | ☐ | ☐ | ☐ | ☐ |
+| 1 | [Button](#button) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☐ | ☐ |
 | 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☐ | ☐ | ☐ | ☐ |
 | 5 | [Select](#select) | FormField | ☐ | ☐ | ☐ | ☐ |
 | 6 | [Checkbox](#checkbox) | FormField | ☐ | ☐ | ☐ | ☐ |
@@ -120,11 +120,11 @@ npm run build-storybook
 npm run test:e2e
 ```
 
-Use story play functions for interactive assertions and the accessibility addon for automated checks. Use the five-viewport, three-browser Playwright matrix for T25 and T36–T39 and the manual device and accessibility review for T40–T45. Add the Storybook browser-test command to CI as part of the prerequisites. The existing CI builds Storybook and runs Playwright.
+Use story play functions for interactive assertions and the accessibility addon for automated checks. Use the five-viewport, three-browser Playwright matrix for T25 and T36–T39 and the manual device and accessibility review for T40–T45. Run `npm run test:stories` to apply the CI check to Storybook browser tests and accessibility results. CI also builds Storybook and runs Playwright.
 
 ### Visual verification
 
-Use Playwright to compare screenshots of production MyLink component stories against approved reference images stored in Git. The visual suite runs in Chromium at all five PRD viewport sizes (320, 390, 768, 1280 and 1920 CSS pixels wide). The application end-to-end matrix continues to cover Chromium, Firefox and WebKit. Starter stories in the `Example/` namespace and documentation pages are excluded; the suite waits for the first production component before creating references.
+Use Playwright to compare screenshots of production MyLink component stories against approved reference images stored in Git. The visual suite runs in Chromium at all five PRD viewport sizes (320, 390, 768, 1280 and 1920 CSS pixels wide). The application end-to-end matrix continues to cover Chromium, Firefox and WebKit. Starter stories in the `Example/` namespace and documentation pages are excluded; the suite captures production stories after their play functions finish. The Button variants story also gets native focus, hover and pressed comparisons for each variant.
 
 For every component:
 

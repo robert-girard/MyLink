@@ -1,0 +1,17 @@
+[package]
+name = "mylink-migration"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+
+[lib]
+name = "mylink_migration"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mylink-migration"
+path = "src/main.rs"
+
+[dependencies]
+sea-orm-migration = { version = "2.0", features = ["sqlx-sqlite", "runtime-tokio-rustls"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

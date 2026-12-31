@@ -1,0 +1,9 @@
+# Attach only to the private network shared with the operator's proxy.
+services:
+  mylink:
+    environment:
+      MYLINK_TRUSTED_PROXY: ${MYLINK_TRUSTED_PROXY:?Set the connecting proxy IP}
+networks:
+  default:
+    external: true
+    name: ${MYLINK_PROXY_NETWORK:?Set the existing proxy network name}

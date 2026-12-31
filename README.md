@@ -26,7 +26,39 @@ SeaORM owns database access, and the `backend/migration` crate owns schema migra
 
 ## Docker
 
-Before starting Compose, [install your TLS certificate and key](#production-https). Run the following commands from the repository root. The service keeps SQLite in the named `mylink-data` volume. Back up that volume. Copy `deploy/.env.example` to `deploy/.env` for optional service settings.
+Run commands from the repository root. The base [Compose file](deploy/docker/compose.yaml) runs only MyLink and publishes no port. Keep the `mylink-data` volume and back it up. Copy `deploy/.env.example` to `deploy/.env` for optional service settings.
+
+**Upgrading from the bundled proxy?** Keep the same Compose project and include `nginx.yaml` on every command to retain the existing proxy, addresses and volume. Before moving to a different proxy, stop and remove the old proxy service using the original configuration. Keep the data volume. Never run `down -v` on an installation you want to preserve.
+
+### Production HTTPS
+
+Choose one proxy configuration. Set the variables below in the shell running Compose. The service’s `deploy/.env` is separate from Compose interpolation.
+
+**Existing reverse proxy.** Attach your proxy to a dedicated private Docker network and reserve a stable address for it. Supply the existing network name and the IP MyLink sees on incoming connections. Replace these example values.
+
+```sh
+export MYLINK_PROXY_NETWORK=mylink-edge
+export MYLINK_TRUSTED_PROXY=172.28.0.2
+export MYLINK_EDGE=external
+```
+
+Use [external.yaml](deploy/docker/external.yaml) with Caddy, Nginx Proxy Manager, Traefik or another proxy. Direct requests to `http://mylink:3000` over the shared network. For a custom deployment, the base service can join your own network with `MYLINK_TRUSTED_PROXY` in the container environment. A non-loopback listener requires this setting.
+
+- Terminate TLS and redirect HTTP at the public edge. Overwrite incoming forwarding headers. Send exactly one `X-Forwarded-Proto: https` and one `X-Forwarded-For` containing the client IP. MyLink rejects untrusted peers and multiple addresses. The client IP scopes login throttling.
+- Check access **and** error output for request URLs, query strings, headers, cookies, bodies and upstream failures. Disable channels that cannot exclude sensitive fields. See the [proxy contract](docs/adr/0003-operational-logging.md#proxy-contract).
+- Loopback development without a trusted proxy ignores forwarding headers and uses a separate development cookie.
+
+**Optional Nginx example.** Set `export MYLINK_EDGE=nginx`. Install `fullchain.pem` and `privkey.pem` under `/etc/mylink/tls` or export `MYLINK_TLS_DIR` with their host directory. The [overlay](deploy/docker/nginx.yaml) publishes ports 80 and 443. If the subnet conflicts, change both addresses, subnet and trusted IP together. The [example configuration](deploy/docker/nginx.conf) suppresses access and error logs. Monitor health and certificate renewal separately.
+
+**Compose command.** Define this shell function after choosing a proxy. Reuse it for setup, replacement and recovery.
+
+```sh
+mylink_compose() {
+    docker compose -f deploy/docker/compose.yaml \
+        -f "deploy/docker/${MYLINK_EDGE:?Choose external or nginx}.yaml" "$@"
+}
+mylink_compose config --services
+```
 
 ### First installation
 
@@ -37,30 +69,24 @@ Choose **one** of the following setup methods. The operator selects the root nam
 ```sh
 export MYLINK_ROOT_USERNAME=operator
 export MYLINK_ROOT_SECRET_PATH=/etc/mylink/secrets/root_password
-docker compose -f deploy/docker/compose.yaml -f deploy/docker/bootstrap.yaml up -d --build
+mylink_compose -f deploy/docker/bootstrap.yaml up -d --build
 ```
 
-**Environment variables.** Supply `MYLINK_ROOT_USERNAME` and `MYLINK_ROOT_PASSWORD` through the deployment environment of the MyLink container. For the base Compose file, set them in a private `deploy/.env` and run `docker compose -f deploy/docker/compose.yaml up -d --build`. A mounted file can also be supplied through `MYLINK_ROOT_PASSWORD_FILE` using its path inside the container. Never provide both password settings.
+**Environment variables.** Supply `MYLINK_ROOT_USERNAME` and `MYLINK_ROOT_PASSWORD` through the deployment environment of the MyLink container. For Compose, set them in a private `deploy/.env` and run `mylink_compose up -d --build`. A mounted file can also be supplied through `MYLINK_ROOT_PASSWORD_FILE` using its path inside the container. Never provide both password settings.
 
 **Interactive CLI.** To initialize manually, build the image and run the command once on the same volume before serving.
 
 ```sh
-docker compose -f deploy/docker/compose.yaml build
-docker compose -f deploy/docker/compose.yaml run --rm mylink mylink admin init-root operator
-docker compose -f deploy/docker/compose.yaml up -d
+mylink_compose build
+mylink_compose run --rm mylink mylink admin init-root operator
+mylink_compose up -d
 ```
 
 Both root commands check length before confirmation and retry invalid or mismatched entries. Leave the first password entry blank to cancel.
 
 ### After setup
 
-Verify that you can sign in, remove the bootstrap settings from your deployment and recreate the service with the base Compose file on the same volume. Run `docker compose -f deploy/docker/compose.yaml up -d --force-recreate mylink` without the overlay. You can now remove the mounted bootstrap file. MyLink skips setup when root exists. Changing bootstrap values cannot reset its password. See [ADR 0002](docs/adr/0002-root-initialization.md) for restart and error scenarios.
-
-### Production HTTPS
-
-Install the TLS certificate chain and key as `fullchain.pem` and `privkey.pem` under `/etc/mylink/tls` or set `MYLINK_TLS_DIR` to a directory containing those files outside the repository. Compose publishes Nginx on ports 80 and 443. It redirects HTTP, terminates TLS and overwrites the scheme and client IP. Keep this proxy at the network edge. The private subnet is `172.30.53.0/24`. If changing it, update both static addresses and `MYLINK_TRUSTED_PROXY` together. The proxy suppresses request and error logs that may contain sensitive paths. Check certificate renewal and service health separately.
-
-For an external proxy, keep Axum private and set `MYLINK_TRUSTED_PROXY` to the exact connecting IP. Overwrite `X-Forwarded-Proto` with `https` and `X-Forwarded-For` with a single client IP as in [nginx.conf](deploy/docker/nginx.conf). Direct HTTP without a trusted proxy is limited to loopback development. It ignores forwarded headers and uses a separate development cookie.
+Verify that you can sign in, remove the bootstrap settings from your deployment and recreate the service on the same volume with your usual proxy and logging configuration. Run `mylink_compose up -d --force-recreate mylink` without the bootstrap overlay. You can now remove the mounted bootstrap file. MyLink skips setup when root exists. Changing bootstrap values cannot reset its password. See [ADR 0002](docs/adr/0002-root-initialization.md) for restart and error scenarios.
 
 ### Identity API
 
@@ -80,13 +106,13 @@ For creation or reset, include a `password` to choose the temporary secret. Othe
 
 ### Root administrator recovery
 
-Run `docker compose -f deploy/docker/compose.yaml exec -it mylink mylink admin reset-root-password` from the repository root. Enter and confirm a permanent replacement password. This revokes every existing root session on the persistent database. Only an operator with server access can perform recovery. No HTTP endpoint accepts root reset requests.
+Run `mylink_compose exec -it mylink mylink admin reset-root-password` from the repository root. Enter and confirm a permanent replacement password. This revokes every existing root session on the persistent database. Only an operator with server access can perform recovery. No HTTP endpoint accepts root reset requests.
 
 ### Operational logs
 
 The server writes each startup result and HTTP response as one JSON line to stdout and to `data/logs/mylink.jsonl`. In Docker, the file lives in the existing `mylink-data` volume at `/app/data/logs/mylink.jsonl`. No host logging service is required. Use `docker logs` for live output or read the files on the volume for earlier containers.
 
-MyLink rotates the file at 10 MB (10,000,000 bytes) and keeps five archives, from `mylink.jsonl.1` (newest) through `mylink.jsonl.5`. Allow about 60 MB on the volume in addition to the database and shared files. Restrict access to logs and backups. If you already retain stdout elsewhere, set `MYLINK_LOG_FILES=false` to disable file logging.
+MyLink rotates the file at 10 MB (10,000,000 bytes) and keeps five archives, from `mylink.jsonl.1` (newest) through `mylink.jsonl.5`. Allow about 60 MB on the volume in addition to the database and shared files. Docker manages stdout retention separately. Restrict access to logs and backups. If you already retain stdout elsewhere, set `MYLINK_LOG_FILES=false` to disable file logging.
 
 File output is best effort. If the background queue fills or the file cannot be written, MyLink reports a `logs.write` warning on stdout and continues serving requests. A full queue drops the file copy of that event. After a file error, correct the storage problem and restart MyLink to resume file output.
 

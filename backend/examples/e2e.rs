@@ -29,7 +29,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = state.clone().router("../frontend/dist");
     let mut input = BufReader::new(tokio::io::stdin()).lines();
     tokio::select! {
-        result = axum::serve(listener, app) => result?,
+        result = axum::serve(listener, app.into_make_service_with_connect_info::<std::net::SocketAddr>()) => result?,
         result = async {
             while let Some(line) = input.next_line().await? {
                 *time.lock().unwrap() += Duration::from_millis(line.parse()?);

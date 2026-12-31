@@ -26,7 +26,12 @@ async fn start(root: &TempDir) -> AppState {
 }
 
 async fn get(app: &Router, uri: &str, expected: StatusCode) -> String {
-    let request = Request::get(uri).body(Body::empty()).unwrap();
+    let request = Request::get(uri)
+        .extension(axum::extract::ConnectInfo(
+            "127.0.0.1:1234".parse::<std::net::SocketAddr>().unwrap(),
+        ))
+        .body(Body::empty())
+        .unwrap();
     let response = app.clone().oneshot(request).await.unwrap();
     assert_eq!(response.status(), expected, "{uri}");
     let body = to_bytes(response.into_body(), 4096).await.unwrap();

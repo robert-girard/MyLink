@@ -23,6 +23,10 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:stories
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
       - run: npm run test:e2e
       - run: npm run build-storybook
 
@@ -59,6 +63,7 @@ jobs:
         with:
           workspaces: backend
       - run: cargo check --locked
+      - run: cargo test --workspace --locked
 
   container:
     runs-on: ubuntu-latest

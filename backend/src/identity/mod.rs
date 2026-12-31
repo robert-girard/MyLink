@@ -1,0 +1,101 @@
+use axum::{
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+use sea_orm::{ConnectionTrait, DatabaseTransaction, DbErr, TransactionTrait};
+
+use crate::AppState;
+
+// All dynamic values are bound separately from the SQLite statement.
+macro_rules! sql {
+    ($query:literal $(, $param:expr)* $(,)?) => {
+        sea_orm::Statement::from_sql_and_values(
+            sea_orm::DbBackend::Sqlite, $query, [$(sea_orm::Value::from($param)),*]
+        )
+    };
+}
+
+mod password;
+
+#[derive(Debug, PartialEq)]
+pub enum Error {
+    Invalid,
+    Conflict,
+    Missing,
+    Internal,
+}
+
+impl From<DbErr> for Error {
+    fn from(_: DbErr) -> Self {
+        Self::Internal
+    }
+}
+
+impl IntoResponse for Error {
+    fn into_response(self) -> Response {
+        match self {
+            Self::Invalid => StatusCode::UNPROCESSABLE_ENTITY,
+            Self::Conflict => StatusCode::CONFLICT,
+            Self::Missing => StatusCode::NOT_FOUND,
+            Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
+        }
+        .into_response()
+    }
+}
+
+fn validate_name(name: &str) -> Result<(), Error> {
+    if name.is_empty() || name.len() > 128 || name.trim() != name || name.contains(char::is_control)
+    {
+        return Err(Error::Invalid);
+    }
+    Ok(())
+}
+
+impl AppState {
+    pub async fn has_root(&self) -> Result<bool, Error> {
+        Ok(self
+            .database
+            .query_one_raw(sql!("SELECT id FROM accounts WHERE role='root'"))
+            .await?
+            .is_some())
+    }
+
+    pub async fn init_root(&self, name: &str, secret: String) -> Result<(), Error> {
+        validate_name(name)?;
+        let hash = password::hash(secret).await?;
+        let inserted = self
+            .database
+            .execute_raw(sql!(
+                "INSERT INTO accounts(name,role,password_hash,temporary) VALUES(?,'root',?,0)
+             ON CONFLICT DO NOTHING",
+                name,
+                hash
+            ))
+            .await?;
+        if inserted.rows_affected() == 0 {
+            return Err(Error::Conflict);
+        }
+        Ok(())
+    }
+
+    pub async fn recover_root(&self, secret: String) -> Result<(), Error> {
+        let hash = password::hash(secret).await?;
+        let tx = self.write_transaction().await?;
+        let id = tx
+            .query_one_raw(sql!("SELECT id FROM accounts WHERE role='root'"))
+            .await?
+            .ok_or(Error::Missing)?
+            .try_get("", "id")?;
+        password::replace(&tx, id, hash, false).await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    async fn write_transaction(&self) -> Result<DatabaseTransaction, Error> {
+        let tx = self.database.begin().await?;
+        // Acquire SQLite's writer lock before reading permissions or credentials.
+        tx.execute_unprepared("UPDATE accounts SET id=id WHERE 0")
+            .await?;
+        Ok(tx)
+    }
+}

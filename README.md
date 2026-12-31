@@ -8,7 +8,7 @@ MyLink is a self-hostable, temporary file sharing service. Product requirements 
 - Storybook: `cd frontend && npm run storybook`
 - Playwright: `cd frontend && npx playwright install chromium firefox webkit && npm run test:e2e`
 - Storybook visual regression: `cd frontend && npm run test:visual:docker` (see [visual verification](docs/design/component-roadmap.md#visual-verification) for creating and reviewing references)
-- Backend: `cd backend && cargo run -p backend` (listens on `0.0.0.0:3000` and creates `data/mylink.db`)
+- Backend: `cd backend && cargo run -p backend -- admin init-root operator` once, then `cargo run -p backend` (listens on `0.0.0.0:3000` and creates `data/mylink.db`)
 
 The backend exposes `GET /api/health`. The Vite dev server proxies `/api` requests to the backend. Rust and Cargo 1.94 or newer are required.
 
@@ -26,7 +26,15 @@ SeaORM owns database access, and the `backend/migration` crate owns schema migra
 
 ## Docker
 
-Run `docker compose -f deploy/docker/compose.yaml up --build` for local use. Copy `deploy/.env.example` to `deploy/.env` if you want to override the container defaults. The service listens on `127.0.0.1:3000` and keeps its SQLite database in the named `mylink-data` volume. Back up this volume to preserve installation data.
+From the repository root, build the image and initialize an empty persistent volume before starting the server. Choose the root name in place of `operator`. Enter a password at the hidden terminal prompts. Account names are case-sensitive, up to 128 UTF-8 bytes, without control characters or surrounding whitespace. Passwords require at least 15 characters and at most 1024 UTF-8 bytes.
+
+```sh
+docker compose -f deploy/docker/compose.yaml build
+docker compose -f deploy/docker/compose.yaml run --rm mylink mylink admin init-root operator
+docker compose -f deploy/docker/compose.yaml up -d
+```
+
+The service refuses to start without root. Repeating initialization cannot replace that account. Copy `deploy/.env.example` to `deploy/.env` if you want to override the container defaults. The service listens on `127.0.0.1:3000` and keeps its SQLite database in the named `mylink-data` volume. Back up this volume to preserve installation data.
 
 ### Production HTTPS
 
@@ -34,4 +42,4 @@ Terminate HTTPS at an external reverse proxy. Keep MyLink reachable only from th
 
 ### Root administrator recovery
 
-The recovery path will be a server-side command in the MyLink executable, run by an operator with access to the persistent database volume: `docker compose exec -it mylink mylink admin reset-root-password`. It will prompt for a replacement password, update the root account, and revoke that account's existing sessions. It will not expose a public recovery endpoint. The command implementation belongs with the account and session schema so password hashing and session invalidation match normal account operations.
+Run `docker compose -f deploy/docker/compose.yaml exec -it mylink mylink admin reset-root-password` from the repository root. Enter and confirm a permanent replacement password. This revokes every existing root session on the persistent database. Only an operator with server access can perform recovery. No HTTP endpoint accepts root reset requests.

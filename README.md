@@ -1,12 +1,13 @@
 # MyLink
 
-MyLink is a self-hostable, temporary file sharing service. Product requirements are in [PRD.md](PRD.md), and responsive layouts are in [DESIGN.md](DESIGN.md).
+MyLink is a self-hostable, temporary file sharing service. Product requirements are in [PRD.md](PRD.md), and the design system is in [docs/design](docs/design/README.md).
 
 ## Local development
 
 - Frontend: `cd frontend && npm install && npm run dev`
 - Storybook: `cd frontend && npm run storybook`
 - Playwright: `cd frontend && npx playwright install chromium firefox webkit && npm run test:e2e`
+- Storybook visual regression: `cd frontend && npm run test:visual:docker` (see [visual verification](docs/design/component-roadmap.md#visual-verification) for creating and reviewing references)
 - Backend: `cd backend && cargo run -p backend` (listens on `0.0.0.0:3000` and creates `data/mylink.db`)
 
 The backend exposes `GET /api/health`. The Vite dev server proxies `/api` requests to the backend. Rust and Cargo 1.94 or newer are required.

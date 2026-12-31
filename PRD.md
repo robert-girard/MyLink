@@ -212,7 +212,7 @@ The lifetime starts when MyLink makes the link available.
 
 ### Responsive design and accessibility
 
-The [design guide](DESIGN.md) gives the layouts for phones, tablets and desktop computers.
+The [design system](docs/design/README.md) includes [responsive layouts](docs/design/responsive.md) for phones, tablets and desktop computers.
 The design starts with the smallest screen.
 The layout must adapt to the available width between the test sizes.
 

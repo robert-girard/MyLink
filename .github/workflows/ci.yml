@@ -62,7 +62,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: backend
-      - run: cargo check --locked
       - run: cargo test --workspace --locked
 
   container:

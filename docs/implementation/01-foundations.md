@@ -29,9 +29,11 @@ Build [roadmap phase 1](../design/component-roadmap.md#phase-1--foundation-compo
 
 ## Verification
 
-Run `cargo test --workspace --locked` from `backend/`. From `frontend/`, run `npm run build`, `npx vitest run --project storybook`, `npm run build-storybook`, `npm run test:visual:docker` and `npm run test:e2e`. Verify CI exercises the same checks. Review the first production references and record roadmap prerequisite evidence. Leave App open until each component is integrated.
+Run `cargo test --workspace --locked` from `backend/`. From `frontend/`, run `npm run build`, `npx vitest run --project storybook`, `npm run build-storybook`, `npm run test:visual:docker` and `npm run test:e2e`. Verify CI exercises the same checks. Use the GitHub Actions container job for the Docker image build check to conserve local resources. Review the first production references and record roadmap prerequisite evidence. Leave App open until each component is integrated.
 
 ### Verification evidence
+
+[PR #10](https://github.com/robert-girard/MyLink/pull/10) builds on the [initial controls](https://github.com/robert-girard/MyLink/pull/5), [password and choice fields](https://github.com/robert-girard/MyLink/pull/6), [feedback and progress components](https://github.com/robert-girard/MyLink/pull/7) and [empty states and dialogs](https://github.com/robert-girard/MyLink/pull/8). [All four CI jobs passed](https://github.com/robert-girard/MyLink/actions/runs/52996290595) on the implementation revision, including the Docker image build. SW-01 startup checks passed. UI-02 remains open for the PasswordInput device check.
 
 - [Application](../../frontend/src/main.tsx) and [Storybook](../../frontend/.storybook/preview.ts) load the same [base stylesheet](../../frontend/src/base.css), tokens and bundled font. The five preview dimensions match the PRD. [Component sources and stories](../../frontend/src/components/) follow the roadmap naming convention.
 - The production and Storybook builds passed. Vitest and the Storybook CLI passed 68 stories, including 60 production stories. The CLI reported zero accessibility warnings or errors. The [visual suite](../../frontend/tests/visual/storybook.spec.ts) covers those 60 stories at five sizes plus 15 native Button states per size. Review of the [375 existing references](../../frontend/tests/visual/snapshots/) covered focus indicators, wrapping, long dialogs, validation, progress and completion. No references changed.

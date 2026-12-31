@@ -14,6 +14,7 @@ use tower_http::services::ServeDir;
 #[derive(Clone)]
 pub struct AppState {
     pub database: DatabaseConnection,
+    pub proxy: Option<std::net::IpAddr>,
     pub files: PathBuf,
     clock: Arc<dyn Fn() -> SystemTime + Send + Sync>,
 }
@@ -37,6 +38,7 @@ impl AppState {
 
         Ok(Self {
             database,
+            proxy: None,
             files,
             clock: Arc::new(clock),
         })
@@ -46,10 +48,22 @@ impl AppState {
         (self.clock)()
     }
 
+    fn millis(&self) -> i64 {
+        self.now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis() as i64
+    }
+
     pub fn router(self, public: impl AsRef<Path>) -> Router {
         Router::new()
             .route("/api/health", get(health))
+            .merge(identity::routes())
             .fallback_service(ServeDir::new(public))
+            .layer(axum::middleware::from_fn_with_state(
+                self.proxy,
+                identity::transport::guard,
+            ))
             .with_state(self)
     }
 }

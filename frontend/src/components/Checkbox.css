@@ -1,0 +1,16 @@
+.ml-field .ml-field__inline {
+  display: flex;
+  min-height: var(--ml-control-min-size);
+  min-width: var(--ml-control-min-size);
+  align-items: center;
+  gap: var(--ml-space-3);
+  margin: 0;
+}
+
+.ml-field input[type='checkbox'] {
+  flex: none;
+  margin: 0;
+  width: var(--ml-icon-size);
+  height: var(--ml-icon-size);
+  accent-color: var(--ml-color-action);
+}

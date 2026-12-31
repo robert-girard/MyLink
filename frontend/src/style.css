@@ -1,8 +1,12 @@
 .app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ml-space-4);
   max-width: var(--ml-form-max);
   margin: var(--ml-space-5) auto;
   padding-inline: var(--ml-page-gutter);
 }
-
-.app-shell h1 { margin-bottom: var(--ml-space-3); }
-.setup-note { color: var(--ml-color-muted); }
+.app-shell h1:focus { outline: none; }
+@media (min-width: 768px) {
+  .app-shell { margin-block: var(--ml-space-7); gap: var(--ml-space-5); }
+}

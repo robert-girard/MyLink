@@ -10,7 +10,7 @@ Build [roadmap items 14–17](../design/component-roadmap.md#phase-2--authentica
 
 ## Implementation
 
-1. Migrate accounts, roles, temporary-password state and revocable sessions. Initialize root once from [first-start settings or the operator CLI](../adr/0002-root-initialization.md). Implement the [planned server command](../../README.md#root-administrator-recovery) `mylink admin reset-root-password` using the same hashing and revocation path.
+1. Migrate accounts, roles, temporary-password state and revocable sessions. Initialize root once from [first-start settings or the operator CLI](../adr/0002-root-initialization.md). Implement the [server command](../../README.md#root-administrator-recovery) `mylink admin reset-root-password` using the same hashing and revocation path.
 2. Add login, password change and administrator account APIs. Check session, role and target on every request. Provide one account-removal operation that will also terminate transfers when storage lands.
 3. Use salted account password hashes and configure HTTPS through the trusted proxy. Sanitize application and proxy logging, including request paths. Implement reusable password throttling with server deadlines and a separate scope for share passwords.
 4. Wire sign-in and mandatory change screens. Restore the remaining delay after refresh. Test narrow navigation and password entry with the on-screen keyboard.
@@ -40,3 +40,24 @@ Review the stack in order. Each branch builds on the previous one.
 4. **Browser integration** — connect React to the real API, exercise reload, delay, mandatory replacement, permitted navigation and logout across the Playwright matrix. Record evidence and outstanding manual checks.
 
 Account management pages are phase 6. The signed-in shell identifies future destinations until their pages land. Phase 3 extends account removal with storage cleanup. Phase 4 reuses the delay policy for protected shares.
+
+## Review and verification evidence
+
+| Review order | What to check |
+| --- | --- |
+| [1. ADR and plan](https://github.com/robert-girard/MyLink/pull/11) | Single server, SQLite transactions, trusted proxy and authority matrix |
+| [2. Root](https://github.com/robert-girard/MyLink/pull/12) | Schema, password policy, startup refusal and terminal recovery |
+| [3. Sessions](https://github.com/robert-girard/MyLink/pull/13) | Deployment boundary, throttling and cookie lifecycle |
+| [4. Accounts](https://github.com/robert-girard/MyLink/pull/14) | Actor and target checks, temporary replacement and revocation |
+| [5. Components](https://github.com/robert-girard/MyLink/pull/15) | Roadmap items 14–17, Storybook interactions and visual comparisons |
+| [6. Browser integration](https://github.com/robert-girard/MyLink/pull/16) | [App](../../frontend/src/App.tsx), [identity client](../../frontend/src/identity.ts) and [Playwright scenarios](../../frontend/tests/e2e/identity.spec.ts) |
+
+The [server checks](https://github.com/robert-girard/MyLink/actions/runs/53004699569) include [startup](../../backend/tests/startup.rs) and [identity](../../backend/tests/identity.rs) tests. Local verification also exercised both hidden CLI prompts and an isolated Compose installation with a temporary certificate. The HTTP redirect, TLS health response and Secure login cookie passed. The proxy and application logs omitted the synthetic path, password and session cookie.
+
+Storybook verified 90 interactions and accessibility results locally. The 22 new stories have 110 reviewed references across the five widths. After fixing focus following server rejection, all 110 comparisons passed in pinned Chromium.
+
+All 60 local Playwright cases passed across Chromium, Firefox and WebKit at all five PRD sizes. The browser tests use the real login API, a fresh database and a controlled server clock. They include narrow menu dismissal, a 300px-high viewport for keyboard space, reloading during forced replacement and restoring a four-second delay after two seconds. The [phone sign-in](identity/app-signin.png), [delay](identity/app-delay.png), [required replacement](identity/app-change.png), [administrator navigation](identity/app-navigation.png) and [desktop replacement](identity/app-desktop.png) show integrated states with synthetic data.
+
+Android 12 emulator checks used the built app in WebView with the Android screen keyboard. The [phone layout](identity/phone-android.png) supported password entry, correction and submission. In the tablet layout, pasting a temporary password reached the replacement form. Rotating with the keyboard open initially hid the confirmation field. After the fix, [landscape mode](identity/tablet-landscape.png) kept both the focused field and submission control visible. Both values survived rotation and the replacement succeeded. The automated regression checks the focused field without scrolling it into view from the test.
+
+Keep final manual verification open for phone and tablet screen keyboards, native password managers, assistive technology announcements, rotation and WCAG review (T42, T44–T45). A short browser viewport approximates available space but cannot verify a device keyboard.

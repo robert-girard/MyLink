@@ -46,6 +46,18 @@ For an external proxy, keep Axum private and set `MYLINK_TRUSTED_PROXY` to the e
 
 Send JSON with `X-MyLink: 1` on mutations. `POST /api/login` takes `name` and `password`. Success sets a 24-hour session cookie and returns the same account fields as `GET /api/session` (id, name, role and temporary). A 429 response gives `now` and `deadline` as Unix milliseconds. `POST /api/delay` reads those times for a name without checking a password. `POST /api/logout` revokes the current session.
 
+A temporary session can inspect its own state, sign out or send a different `password` to `POST /api/password`. Replacement revokes all old sessions and sets a new cookie. A 422 response means the replacement was invalid.
+
+| Administrator operation | Request | Body |
+| --- | --- | --- |
+| List accounts | `GET /api/accounts` | None |
+| Create sender | `POST /api/accounts` | `{"name":"alex"}` |
+| Reset password | `POST /api/accounts/{id}/reset` | `{}` |
+| Promote or demote | `POST /api/accounts/{id}/role` | `{"role":"admin"}` or `{"role":"sender"}` |
+| Remove account | `DELETE /api/accounts/{id}` | None |
+
+For creation or reset, include a `password` to choose the temporary secret. Otherwise the response supplies it once in `generated`. Follow the [authority matrix](docs/adr/0001-identity.md#authority-and-recovery). Reset and removal revoke the target's sessions immediately.
+
 ### Root administrator recovery
 
 Run `docker compose -f deploy/docker/compose.yaml exec -it mylink mylink admin reset-root-password` from the repository root. Enter and confirm a permanent replacement password. This revokes every existing root session on the persistent database. Only an operator with server access can perform recovery. No HTTP endpoint accepts root reset requests.

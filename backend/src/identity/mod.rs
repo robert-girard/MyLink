@@ -15,6 +15,7 @@ macro_rules! sql {
     };
 }
 
+mod accounts;
 pub(crate) mod delay;
 mod password;
 pub use password::validate_password;
@@ -22,12 +23,15 @@ mod session;
 pub(crate) mod transport;
 
 pub(crate) fn routes() -> axum::Router<AppState> {
-    session::routes().layer(axum::extract::DefaultBodyLimit::max(8192))
+    session::routes()
+        .merge(accounts::routes())
+        .layer(axum::extract::DefaultBodyLimit::max(8192))
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Error {
     Unauthorized,
+    Forbidden,
     Invalid,
     Conflict,
     Missing,
@@ -45,6 +49,7 @@ impl IntoResponse for Error {
     fn into_response(self) -> Response {
         match self {
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
+            Self::Forbidden => StatusCode::FORBIDDEN,
             Self::Invalid => StatusCode::UNPROCESSABLE_ENTITY,
             Self::Conflict => StatusCode::CONFLICT,
             Self::Missing => StatusCode::NOT_FOUND,

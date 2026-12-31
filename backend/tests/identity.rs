@@ -196,3 +196,178 @@ async fn session_expires_and_logout_and_recovery_revoke() {
     s.api("GET", "session", &third, Value::Null, 401).await;
     s.login("operator", "new operator password").await;
 }
+
+const TEMP: &str = "synthetic temporary password";
+const NEW: &str = "synthetic permanent password";
+
+impl Site {
+    async fn create(&self, actor: &str, name: &str) -> String {
+        let result = self
+            .api(
+                "POST",
+                "accounts",
+                actor,
+                json!({"name":name,"password":TEMP}),
+                201,
+            )
+            .await;
+        assert!(result["generated"].is_null());
+        let cookie = self.login(name, TEMP).await;
+        let (account, fresh) = self
+            .send(
+                "POST",
+                "password",
+                &cookie,
+                json!({"password":NEW}),
+                CLIENT,
+                200,
+            )
+            .await;
+        assert_eq!(account["temporary"], false);
+        assert_ne!(cookie, fresh);
+        fresh
+    }
+}
+
+#[tokio::test]
+async fn temporary_sessions_only_allow_change_and_logout() {
+    let s = Site::new().await;
+    let root = s.login("operator", SECRET).await;
+    s.api("POST", "accounts", "", json!({"name":"alex"}), 401)
+        .await;
+    let result = s
+        .api("POST", "accounts", &root, json!({"name":"alex"}), 201)
+        .await;
+    let generated = result["generated"].as_str().unwrap();
+    assert_eq!(generated.len(), 64);
+    s.api("POST", "accounts", &root, json!({"name":"alex"}), 409)
+        .await;
+    s.api(
+        "POST",
+        "accounts/2/role",
+        &root,
+        json!({"role":"admin"}),
+        204,
+    )
+    .await;
+    let first = s.login("alex", generated).await;
+    let second = s.login("alex", generated).await;
+    assert_eq!(
+        s.api("GET", "session", &first, json!(null), 200).await["temporary"],
+        true
+    );
+    for (method, path) in [
+        ("GET", "accounts"),
+        ("POST", "accounts"),
+        ("DELETE", "accounts/1"),
+    ] {
+        s.api(method, path, &first, json!({"name":"another"}), 403)
+            .await;
+    }
+    for value in [generated, "short"] {
+        s.api("POST", "password", &first, json!({"password":value}), 422)
+            .await;
+    }
+    let replace = |cookie| {
+        s.send(
+            "POST",
+            "password",
+            cookie,
+            json!({"password":NEW}),
+            CLIENT,
+            200,
+        )
+    };
+    let (_, active) = replace(&first).await;
+    for old in [first, second] {
+        s.api("GET", "session", &old, json!(null), 401).await;
+    }
+    s.api("POST", "password", &active, json!({"password":TEMP}), 403)
+        .await;
+    let list = s.api("GET", "accounts", &active, json!(null), 200).await;
+    assert_eq!(
+        list[0],
+        json!({"id":2,"name":"alex","role":"admin","temporary":false})
+    );
+    s.login("alex", NEW).await;
+}
+
+#[tokio::test]
+async fn t15_only_root_manages_an_administrator_and_nobody_manages_root() {
+    let s = Site::new().await;
+    let root = s.login("operator", SECRET).await;
+    let alice = s.create(&root, "alice").await;
+    for (method, path, body) in [
+        ("GET", "accounts", json!(null)),
+        ("POST", "accounts", json!({"name":"bob"})),
+        ("POST", "accounts/2/role", json!({"role":"admin"})),
+        ("POST", "accounts/2/reset", json!({})),
+        ("DELETE", "accounts/2", json!(null)),
+    ] {
+        s.api(method, path, &alice, body, 403).await;
+    }
+    s.api(
+        "POST",
+        "accounts/2/role",
+        &root,
+        json!({"role":"admin"}),
+        204,
+    )
+    .await;
+    let bob = s.create(&alice, "bob").await;
+    s.api(
+        "POST",
+        "accounts/3/role",
+        &alice,
+        json!({"role":"admin"}),
+        204,
+    )
+    .await;
+    for (actor, id) in [(&alice, 3), (&alice, 1), (&root, 1)] {
+        let path = format!("accounts/{id}");
+        s.api("POST", &format!("{path}/reset"), actor, json!({}), 403)
+            .await;
+        s.api(
+            "POST",
+            &format!("{path}/role"),
+            actor,
+            json!({"role":"sender"}),
+            403,
+        )
+        .await;
+        s.api("DELETE", &path, actor, json!(null), 403).await;
+    }
+    let other = s.login("bob", NEW).await;
+    let reset = s
+        .api("POST", "accounts/3/reset", &root, json!({}), 200)
+        .await;
+    for old in [bob, other] {
+        s.api("GET", "session", &old, json!(null), 401).await;
+    }
+    let fresh = s.login("bob", reset["generated"].as_str().unwrap()).await;
+    s.api("DELETE", "accounts/3", &root, json!(null), 204).await;
+    s.api("GET", "session", &fresh, json!(null), 401).await;
+    let sender = s.create(&alice, "sender").await;
+    s.api(
+        "POST",
+        "accounts/4/reset",
+        &alice,
+        json!({"password":TEMP}),
+        200,
+    )
+    .await;
+    s.api("GET", "session", &sender, json!(null), 401).await;
+    let fresh = s.login("sender", TEMP).await;
+    s.api("DELETE", "accounts/4", &alice, json!(null), 204)
+        .await;
+    s.api("GET", "session", &fresh, json!(null), 401).await;
+    s.api(
+        "POST",
+        "accounts/2/role",
+        &root,
+        json!({"role":"sender"}),
+        204,
+    )
+    .await;
+    s.api("GET", "accounts", &alice, json!(null), 403).await;
+}

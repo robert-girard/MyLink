@@ -61,16 +61,18 @@ Build the reusable MyLink patterns needed for signing in, sharing one file and r
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 14 | [Navigation](#navigation) | Button | ☐ | ☐ | ☐ | ☐ |
-| 15 | [PasswordDelay](#passworddelay) | Countdown, Alert | ☐ | ☐ | ☐ | ☐ |
-| 16 | [LoginForm](#loginform) | TextInput, PasswordInput, FormField, Button, Alert, PasswordDelay | ☐ | ☐ | ☐ | ☐ |
-| 17 | [ChangePasswordForm](#changepasswordform) | PasswordInput, FormField, Button, Alert | ☐ | ☐ | ☐ | ☐ |
+| 14 | [Navigation](#navigation) | Button | ☑ | ☑ | ☐ | ☐ |
+| 15 | [PasswordDelay](#passworddelay) | Countdown, Alert | ☑ | ☑ | ☐ | ☐ |
+| 16 | [LoginForm](#loginform) | TextInput, PasswordInput, FormField, Button, Alert, PasswordDelay | ☑ | ☑ | ☐ | ☐ |
+| 17 | [ChangePasswordForm](#changepasswordform) | PasswordInput, FormField, Button, Alert | ☑ | ☑ | ☐ | ☐ |
 | 18 | [FileSummary](#filesummary) | Shared styles | ☐ | ☐ | ☐ | ☐ |
 | 19 | [FileDropzone](#filedropzone) | Button, FormField, FileSummary, Alert | ☐ | ☐ | ☐ | ☐ |
 | 20 | [UploadProgress](#uploadprogress) | FileSummary, ProgressBar, Button, Alert | ☐ | ☐ | ☐ | ☐ |
 | 21 | [ShareLink](#sharelink) | Button, Alert | ☐ | ☐ | ☐ | ☐ |
 | 22 | [DownloadPanel](#downloadpanel) | Panel, FileSummary, Button, Alert, StatusBadge | ☐ | ☐ | ☐ | ☐ |
 | 23 | [RetryPanel](#retrypanel) | Countdown, Button, Alert, StatusBadge | ☐ | ☐ | ☐ | ☐ |
+
+[Phase 2 verification](../implementation/02-identity.md) tracks the production components in [frontend/src/components](../../frontend/src/components/). Navigation, PasswordDelay, LoginForm and ChangePasswordForm each have a matching `.stories.tsx` file. Keep Tested open pending manual device and assistive technology checks.
 
 ### Phase 3 — Sender and recipient workflows
 

@@ -27,9 +27,11 @@ Record the component source path, story path, test evidence and consuming app lo
 
 - [x] Load the design tokens, local font and shared base styles in the application and Storybook.
 - [x] Ensure Storybook exposes the 320px small-phone, 390px phone, 768px tablet, 1280px desktop and 1920px wide-desktop previews from the PRD.
-- [ ] Establish a repeatable Storybook browser-test and accessibility-check command in the existing Vitest setup and run it in CI.
-- [ ] Establish Playwright screenshot comparisons of Storybook states and run them in CI. See [visual verification](#visual-verification).
+- [x] Establish a repeatable Storybook browser-test and accessibility-check command in the existing Vitest setup and run it in CI.
+- [x] Establish Playwright screenshot comparisons of Storybook states and run them in CI. See [visual verification](#visual-verification).
 - [x] Confirm the production component location and story naming convention. Stories import the same React implementations used by application pages.
+
+[Phase 1 CI](https://github.com/robert-girard/MyLink/actions/runs/52996290595) passed both the Storybook interaction and accessibility checks and the pinned screenshot comparisons for all 13 foundation components. See [Phase 1 verification](../implementation/01-foundations.md#verification-evidence) for the coverage and remaining device checks.
 
 ### Phase 1 — Foundation components
 
@@ -37,19 +39,21 @@ Establish the shared controls, visual feedback and basic containers that the sen
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 1 | [Button](#button) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☐ | ☐ |
+| 1 | [Button](#button) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☑ | ☐ |
 | 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☑ | ☑ | ☐ | ☐ |
-| 5 | [Select](#select) | FormField | ☑ | ☑ | ☐ | ☐ |
-| 6 | [Checkbox](#checkbox) | FormField | ☑ | ☑ | ☐ | ☐ |
-| 7 | [Panel](#panel) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 8 | [Alert](#alert) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 9 | [StatusBadge](#statusbadge) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 12 | [EmptyState](#emptystate) | Button | ☑ | ☑ | ☐ | ☐ |
-| 13 | [Dialog](#dialog) | Button, Panel | ☑ | ☑ | ☐ | ☐ |
+| 5 | [Select](#select) | FormField | ☑ | ☑ | ☑ | ☐ |
+| 6 | [Checkbox](#checkbox) | FormField | ☑ | ☑ | ☑ | ☐ |
+| 7 | [Panel](#panel) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 8 | [Alert](#alert) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 9 | [StatusBadge](#statusbadge) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 12 | [EmptyState](#emptystate) | Button | ☑ | ☑ | ☑ | ☐ |
+| 13 | [Dialog](#dialog) | Button, Panel | ☑ | ☑ | ☑ | ☐ |
+
+PasswordInput still needs [T42](../../PRD.md#responsive-interface-tests) password-manager entry on a phone and tablet. All App checks await consuming workflows.
 
 ### Phase 2 — Authentication and file handoff
 
@@ -146,7 +150,7 @@ npm run test:visual:docker -- --update-snapshots=missing
 npm run test:visual:docker -- --grep 'Button' --update-snapshots=changed
 ```
 
-The underlying `npm run test:visual` command builds Storybook and executes the visual suite. Use the Docker command for consistent screenshot rendering across development and CI. The suite discovers production stories from the built Storybook index, so new state stories are covered automatically. Committed PNG references live in `frontend/tests/visual/snapshots/` by viewport. Missing or changed references fail a normal run. Review differences in `frontend/playwright-report/visual/` and `frontend/test-results/visual/` or the CI failure artifact. Never update references merely to make a failing comparison pass. When upgrading Playwright, update the pinned Docker image in both the local runner and CI.
+The underlying `npm run test:visual` command builds Storybook and executes the visual suite. Use the Docker command for consistent screenshot rendering across development and CI. The suite discovers production stories from the built Storybook index under `src/components/`. It fails if the index omits a production story file or contains no production stories. Committed PNG references live in `frontend/tests/visual/snapshots/` by viewport. Missing or changed references fail a normal run. Review differences in `frontend/playwright-report/visual/` and `frontend/test-results/visual/` or the CI failure artifact. Never update references merely to make a failing comparison pass. When upgrading Playwright, update the pinned Docker image in both the local runner and CI.
 
 Playwright visual comparisons complement Storybook interaction assertions, manual design review and the accessibility checks. They do not replace the PRD's device, accessibility or end-to-end tests.
 

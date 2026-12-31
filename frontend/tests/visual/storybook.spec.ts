@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 interface StoryEntry {
   id: string;
   title: string;
   name: string;
+  importPath: string;
   type: 'story' | 'docs';
 }
 
@@ -13,11 +14,18 @@ const index = JSON.parse(readFileSync(indexPath, 'utf8')) as {
   entries: Record<string, StoryEntry>;
 };
 const stories = Object.values(index.entries).filter(
-  (entry) => entry.type === 'story' && !entry.title.startsWith('Example/'),
+  (entry) => entry.type === 'story' && entry.importPath.startsWith('./src/components/') &&
+    !entry.title.startsWith('Example/'),
 );
 
 if (stories.length === 0) {
-  test.skip('Waiting for production MyLink stories', () => {});
+  throw new Error('The Storybook index contains no production MyLink stories');
+}
+const components = new URL('../../src/components/', import.meta.url);
+for (const file of readdirSync(components).filter(name => name.endsWith('.stories.tsx'))) {
+  if (!stories.some(story => story.importPath === './src/components/' + file)) {
+    throw new Error(`Missing production stories from ${file} in the screenshot suite`);
+  }
 }
 
 for (const story of stories) {

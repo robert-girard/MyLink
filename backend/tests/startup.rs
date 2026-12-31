@@ -1,0 +1,123 @@
+use std::{
+    sync::{Arc, Mutex},
+    time::{Duration, SystemTime},
+};
+
+use axum::{
+    body::{to_bytes, Body},
+    http::{Request, StatusCode},
+    Router,
+};
+use backend::AppState;
+use mylink_migration::{Migrator, MigratorTrait};
+use sea_orm::ConnectionTrait;
+use tempfile::{tempdir, TempDir};
+use tower::ServiceExt;
+
+async fn start(root: &TempDir) -> AppState {
+    let db = root.path().join("db/mylink.db");
+    AppState::initialize(
+        &format!("sqlite://{}?mode=rwc", db.display()),
+        root.path().join("files"),
+        SystemTime::now,
+    )
+    .await
+    .unwrap()
+}
+
+async fn get(app: &Router, uri: &str, expected: StatusCode) -> String {
+    let request = Request::get(uri).body(Body::empty()).unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), expected, "{uri}");
+    let body = to_bytes(response.into_body(), 4096).await.unwrap();
+    String::from_utf8(body.to_vec()).unwrap()
+}
+
+#[tokio::test]
+async fn startup_migrates_before_health_check_and_preserves_data_on_restart() {
+    let root = tempdir().unwrap();
+    for fresh in [true, false] {
+        let state = start(&root).await;
+        let db = &state.database;
+        // Query directly first. Some SeaORM status helpers create the registry themselves.
+        db.execute_unprepared("SELECT version FROM seaql_migrations")
+            .await
+            .unwrap();
+        assert!(Migrator::get_pending_migrations_read_only(db)
+            .await
+            .unwrap()
+            .is_empty());
+        if fresh {
+            db.execute_unprepared("CREATE TABLE startup_probe (id INTEGER PRIMARY KEY)")
+                .await
+                .unwrap();
+            std::fs::write(state.files.join("probe"), "private").unwrap();
+        } else {
+            db.execute_unprepared("SELECT id FROM startup_probe")
+                .await
+                .unwrap();
+            assert_eq!(
+                std::fs::read_to_string(state.files.join("probe")).unwrap(),
+                "private"
+            );
+        }
+        let app = state.clone().router(root.path().join("public"));
+        assert_eq!(
+            get(&app, "/api/health", StatusCode::OK).await,
+            r#"{"status":"ok","database":"ok"}"#
+        );
+        get(&app, "/files/probe", StatusCode::NOT_FOUND).await;
+        drop(app);
+        state.database.close().await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn migration_errors_block_restart() {
+    let root = tempdir().unwrap();
+    let state = start(&root).await;
+    state
+        .database
+        .execute_unprepared(
+            "INSERT INTO seaql_migrations (version, applied_at) VALUES ('unknown', 1)",
+        )
+        .await
+        .unwrap();
+    state.database.close().await.unwrap();
+
+    let url = format!("sqlite://{}/db/mylink.db?mode=rw", root.path().display());
+    assert!(
+        AppState::initialize(&url, root.path().join("files"), SystemTime::now)
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
+async fn health_reports_an_unavailable_database() {
+    let root = tempdir().unwrap();
+    let state = start(&root).await;
+    let app = state.clone().router(root.path().join("public"));
+    state.database.close().await.unwrap();
+    assert_eq!(
+        get(&app, "/api/health", StatusCode::SERVICE_UNAVAILABLE).await,
+        r#"{"status":"error","database":"unavailable"}"#
+    );
+}
+
+#[tokio::test]
+async fn all_state_clones_use_the_scenario_clock() {
+    let root = tempdir().unwrap();
+    let time = Arc::new(Mutex::new(SystemTime::UNIX_EPOCH));
+    let clock = time.clone();
+    let state = AppState::initialize("sqlite::memory:", root.path().join("files"), move || {
+        *clock.lock().unwrap()
+    })
+    .await
+    .unwrap();
+    let other = state.clone();
+    let start = state.now();
+    *time.lock().unwrap() += Duration::from_secs(60);
+    assert_eq!(other.now(), start + Duration::from_secs(60));
+    assert_eq!(state.now(), other.now());
+}

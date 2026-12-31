@@ -12,6 +12,14 @@ MyLink is a self-hostable, temporary file sharing service. Product requirements 
 
 The backend exposes `GET /api/health`. The Vite dev server proxies `/api` requests to the backend. Rust and Cargo 1.94 or newer are required.
 
+## Testing the application
+
+From `backend/`, run `cargo test --workspace --locked`. The startup tests exercise the health route on fresh and existing SQLite databases, failed migrations, unavailable connections and a shared test clock. The server keeps files in `data/files` outside the public asset directory.
+
+From `frontend/`, run `npm run test:stories` for Storybook interactions and accessibility checks. Run `npm run test:e2e` with Rust and the Playwright browsers installed. Playwright builds the React app and the [test server](backend/examples/e2e.rs) once, then starts an isolated Axum server on a loopback port for each test. The test server serves `frontend/dist` and the real API together. Its temporary SQLite database and private files are removed at teardown.
+
+Import `test` and `expect` from [the local fixtures](frontend/tests/e2e/fixtures.ts) in application specs. Use relative URLs for both `page` and `request`. The server clock starts at system time and stays fixed until the test calls `await server.advance(milliseconds)`. The call returns the new Unix time in milliseconds. This controls server time only. The production binary always uses the system clock.
+
 ## Database
 
 SeaORM owns database access, and the `backend/migration` crate owns schema migrations. The backend applies pending migrations before it starts accepting requests. Add each schema change as a new migration; do not edit migrations already applied to an installation. The standalone migration command can inspect or apply migrations separately when an operator needs that deployment workflow, for example `cd backend && DATABASE_URL=sqlite://data/mylink.db?mode=rwc cargo run -p mylink-migration -- status`.

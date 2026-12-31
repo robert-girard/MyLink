@@ -12,8 +12,15 @@ function formatTime(total: number) {
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor(total / 60) % 60;
   const seconds = total % 60;
-  return (hours ? [hours, minutes, seconds] : [minutes, seconds])
+  const display = (hours ? [hours, minutes, seconds] : [minutes, seconds])
     .map(part => String(part).padStart(2, '0')).join(':');
+  const unit = (count: number, name: string) => `${count} ${name}${count === 1 ? '' : 's'}`;
+  const label = [
+    hours && unit(hours, 'hour'),
+    minutes && unit(minutes, 'minute'),
+    (seconds || total === 0) && unit(seconds, 'second'),
+  ].filter(Boolean).join(' ');
+  return { display, label };
 }
 
 export function Countdown({ deadline, now = Date.now, onExpire }: CountdownProps) {
@@ -46,9 +53,10 @@ export function Countdown({ deadline, now = Date.now, onExpire }: CountdownProps
     };
   }, [deadline, now]);
 
+  const { display, label } = formatTime(Math.max(0, Math.ceil((deadline - current) / 1000)));
   return (
-    <span className="ml-countdown" role="timer" aria-live="off">
-      {formatTime(Math.max(0, Math.ceil((deadline - current) / 1000)))}
+    <span className="ml-countdown" role="timer" aria-live="off" aria-label={label}>
+      <span aria-hidden="true">{display}</span>
     </span>
   );
 }

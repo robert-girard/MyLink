@@ -16,18 +16,20 @@ macro_rules! sql {
 }
 
 mod password;
+pub use password::validate_password;
 
 #[derive(Debug, PartialEq)]
 pub enum Error {
     Invalid,
     Conflict,
     Missing,
+    Database,
     Internal,
 }
 
 impl From<DbErr> for Error {
     fn from(_: DbErr) -> Self {
-        Self::Internal
+        Self::Database
     }
 }
 
@@ -37,13 +39,13 @@ impl IntoResponse for Error {
             Self::Invalid => StatusCode::UNPROCESSABLE_ENTITY,
             Self::Conflict => StatusCode::CONFLICT,
             Self::Missing => StatusCode::NOT_FOUND,
-            Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
+            Self::Database | Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
         }
         .into_response()
     }
 }
 
-fn validate_name(name: &str) -> Result<(), Error> {
+pub fn validate_name(name: &str) -> Result<(), Error> {
     if name.is_empty() || name.len() > 128 || name.trim() != name || name.contains(char::is_control)
     {
         return Err(Error::Invalid);

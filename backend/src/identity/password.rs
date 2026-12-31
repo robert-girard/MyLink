@@ -18,10 +18,18 @@ async fn compute<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -
     .map_err(|_| Error::Internal)
 }
 
-pub(super) async fn hash(secret: String) -> Result<String, Error> {
-    if secret.chars().count() < 15 || secret.len() > 1024 {
-        return Err(Error::Invalid);
+pub fn validate_password(secret: &str) -> Result<(), &'static str> {
+    if secret.len() > 1024 {
+        return Err("Password too long. Use at most 1024 UTF-8 bytes.");
     }
+    if secret.chars().count() < 15 {
+        return Err("Password too short. Use at least 15 characters.");
+    }
+    Ok(())
+}
+
+pub(super) async fn hash(secret: String) -> Result<String, Error> {
+    validate_password(&secret).map_err(|_| Error::Invalid)?;
     compute(move || {
         Argon2::default()
             .hash_password(secret.as_bytes(), &SaltString::generate(&mut OsRng))

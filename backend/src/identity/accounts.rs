@@ -1,4 +1,4 @@
-use super::{password, session::Account, validate_name, AppState, Error};
+use super::{audit::Action, password, session::Account, validate_name, AppState, Error};
 use axum::{
     extract::{Path, State},
     http::{HeaderMap, StatusCode},
@@ -6,7 +6,7 @@ use axum::{
     routing::{delete, get, post},
     Json, Router,
 };
-use sea_orm::{ConnectionTrait, DatabaseTransaction, TransactionTrait};
+use sea_orm::{ConnectionTrait, DatabaseTransaction};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -61,34 +61,29 @@ async fn change_password(
 }
 
 impl AppState {
-    async fn administrator(
-        &self,
-        db: &impl ConnectionTrait,
-        headers: &HeaderMap,
-    ) -> Result<Account, Error> {
-        let actor = self.actor(db, headers).await?;
-        if actor.temporary || !matches!(actor.role.as_str(), "admin" | "root") {
-            return Err(Error::Forbidden);
-        }
-        Ok(actor)
+    // Reject callers before expensive hashing. Check again inside the final write transaction.
+    async fn preflight(&self, headers: &HeaderMap, action: Action) -> Result<(), Error> {
+        let (tx, _) = self.authorize_admin(headers, action, false).await?;
+        tx.commit().await?;
+        Ok(())
     }
 
     async fn manage_target(
         &self,
         headers: &HeaderMap,
         id: i64,
-    ) -> Result<(DatabaseTransaction, String), Error> {
-        let tx = self.write_transaction().await?;
-        let actor = self.administrator(&tx, headers).await?;
+        action: Action,
+    ) -> Result<(DatabaseTransaction, Account, String), Error> {
+        let (tx, actor) = self.authorize_admin(headers, action, true).await?;
         let role: String = tx
             .query_one_raw(sql!("SELECT role FROM accounts WHERE id=?", id))
             .await?
             .ok_or(Error::Missing)?
             .try_get("", "role")?;
         match role.as_str() {
-            "sender" => Ok((tx, role)),
-            "admin" if actor.role == "root" => Ok((tx, role)),
-            _ => Err(Error::Forbidden),
+            "sender" => Ok((tx, actor, role)),
+            "admin" if actor.role == "root" => Ok((tx, actor, role)),
+            _ => Err(self.deny_action(tx, Some(&actor), action).await?),
         }
     }
 }
@@ -97,8 +92,7 @@ async fn list(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Json<Vec<Account>>, Error> {
-    let tx = state.database.begin().await?;
-    state.administrator(&tx, &headers).await?;
+    let (tx, _) = state.authorize_admin(&headers, Action::List, false).await?;
     let accounts = tx
         .query_all_raw(sql!(
             "SELECT id,name,role,temporary FROM accounts ORDER BY name"
@@ -135,11 +129,12 @@ async fn create(
     headers: HeaderMap,
     Json(input): Json<NewAccount>,
 ) -> Result<(StatusCode, Json<Value>), Error> {
-    state.administrator(&state.database, &headers).await?;
+    state.preflight(&headers, Action::Create(None)).await?;
     validate_name(&input.name)?;
     let (hash, generated) = temporary(input.password).await?;
-    let tx = state.write_transaction().await?;
-    state.administrator(&tx, &headers).await?;
+    let (tx, actor) = state
+        .authorize_admin(&headers, Action::Create(None), true)
+        .await?;
     let result = tx
         .execute_raw(sql!(
             "INSERT INTO accounts(name,role,password_hash,temporary) VALUES(?,'sender',?,1)
@@ -151,7 +146,13 @@ async fn create(
     if result.rows_affected() == 0 {
         return Err(Error::Conflict);
     }
-    tx.commit().await?;
+    state
+        .commit_action(
+            tx,
+            Some(&actor),
+            Action::Create(Some(result.last_insert_id() as i64)),
+        )
+        .await?;
     Ok((
         StatusCode::CREATED,
         Json(json!({"id":result.last_insert_id(),"generated":generated})),
@@ -164,11 +165,12 @@ async fn reset(
     Path(id): Path<i64>,
     Json(input): Json<Reset>,
 ) -> Result<Json<Value>, Error> {
-    state.administrator(&state.database, &headers).await?;
+    let action = Action::Reset(id);
+    state.preflight(&headers, action).await?;
     let (hash, generated) = temporary(input.password).await?;
-    let (tx, _) = state.manage_target(&headers, id).await?;
+    let (tx, actor, _) = state.manage_target(&headers, id, action).await?;
     password::replace(&tx, id, hash, true).await?;
-    tx.commit().await?;
+    state.commit_action(tx, Some(&actor), action).await?;
     Ok(Json(json!({"generated":generated})))
 }
 
@@ -183,7 +185,12 @@ async fn role(
     Path(id): Path<i64>,
     Json(input): Json<Role>,
 ) -> Result<StatusCode, Error> {
-    let (tx, old) = state.manage_target(&headers, id).await?;
+    let action = match input.role.as_str() {
+        "admin" => Action::Promote(id),
+        "sender" => Action::Demote(id),
+        _ => Action::ChangeRole(id),
+    };
+    let (tx, actor, old) = state.manage_target(&headers, id, action).await?;
     if !matches!(
         (old.as_str(), input.role.as_str()),
         ("sender", "admin") | ("admin", "sender")
@@ -196,7 +203,7 @@ async fn role(
         id
     ))
     .await?;
-    tx.commit().await?;
+    state.commit_action(tx, Some(&actor), action).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -205,11 +212,12 @@ async fn remove(
     headers: HeaderMap,
     Path(id): Path<i64>,
 ) -> Result<StatusCode, Error> {
-    let (tx, _) = state.manage_target(&headers, id).await?;
+    let action = Action::Remove(id);
+    let (tx, actor, _) = state.manage_target(&headers, id, action).await?;
     // AC-12: integrate transfer cancellation and durable cleanup here when storage lands.
     // The sessions foreign key cascades in this same transaction.
     tx.execute_raw(sql!("DELETE FROM accounts WHERE id=?", id))
         .await?;
-    tx.commit().await?;
+    state.commit_action(tx, Some(&actor), action).await?;
     Ok(StatusCode::NO_CONTENT)
 }

@@ -1,4 +1,4 @@
-# ADR 0003 — Persistent operational logs and proxy choice
+# ADR 0003 — Operational logs and proxy choice
 
 Accepted for [phase 2a](../implementation/02a-operations.md) · Amends [ADR 0001](0001-identity.md) · [LG-01, LG-02 and SW-05](../../PRD.md#operational-logs-and-administrative-audit)
 
@@ -8,7 +8,11 @@ A request line for `POST /api/login` omits the JSON password. A request line for
 
 ## Decision
 
-Emit JSON to standard output using explicit fields. Route it to persistent storage outside the container with operator-managed rotation and access. Document a working collector or host configuration and verify retrieval after replacement. Keep diagnostics outside the web UI. [ADR 0005](0005-history-and-audit.md) covers durable product records in SQLite.
+Emit each safe operational record as identical JSON to standard output and, by default, to `/app/data/logs/mylink.jsonl`. The Docker data volume already persists this path across container replacement. Rotate in Rust at 10,000,000 bytes, keeping five numbered archives (`.1` through `.5`).
+
+A background worker writes the files from a bounded queue. If the queue fills or a write fails, emit a safe JSON warning to standard output and keep serving requests. Set `MYLINK_LOG_FILES=false` to disable file output when collecting standard output separately.
+
+Log files are outside the share storage quota. Keep diagnostics outside the web UI. [ADR 0005](0005-history-and-audit.md) covers durable product records in SQLite, which have independent retention policies.
 
 ```mermaid
 flowchart LR
@@ -17,9 +21,10 @@ flowchart LR
     Guard --> API[Authorized operation]
     Guard -->|Rejected request| Safe[Allowed fields only]
     API -->|Result and resolved share ID| Safe
-    Safe -->|JSON on stdout| Collector[Host or log collector]
-    Proxy -. Safe diagnostics only .-> Collector
-    Collector --> Store[(Rotated persistent logs)]
+    Safe -->|Identical JSON| Stdout[Standard output]
+    Safe -->|Identical JSON by default| File[Persistent JSONL file]
+    File --> Store[(Five 10 MB archives)]
+    Proxy -.-> ProxyLogs[Separate proxy logs]
 ```
 
 ### How to correlate requests
@@ -52,6 +57,6 @@ Keep the base Compose service private. Move Nginx to an optional example. An ope
 
 ## Consequences and checks
 
-Operators can investigate a failure by ID even after replacement. They lose the ability to reconstruct a raw URL from diagnostics. The share ID can correlate records across different retention periods, so restrict access to log storage and document rotation separately from history retention.
+Operators can investigate a failure by ID even after replacement without installing another service. They lose the ability to reconstruct a raw URL from diagnostics. The share ID can correlate records across different retention periods, so restrict access to log storage and document rotation separately from history retention.
 
-Run T46 and T48 with synthetic sensitive values, including rejected requests and upstream failures. Assert useful records survive rotation and replacement. Verify the external proxy and optional example separately.
+Run T46 and T48 with synthetic sensitive values, including rejected requests and upstream failures. Assert stdout and file records are identical, file rotation keeps five numbered archives at the byte threshold, and records survive replacement on the existing data volume. Verify the external proxy and optional example separately. Verify `MYLINK_LOG_FILES=false` leaves safe stdout records enabled and creates no operational log files.

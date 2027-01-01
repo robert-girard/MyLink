@@ -27,7 +27,7 @@ This folder defines the delivery order and acceptance criteria for MyLink Releas
 | All shares | Administrators and root | Share ID and active metadata, no reference | Active only |
 | Event history → Share activity | Administrators and root | Share ID, sender ID, times and outcome | Same removed records as My shares |
 | Event history → Administrative activity | Root | Actor, action, target, time and result. Share targets use the ID | 90 days by default |
-| Operational logs | Server operator | Request ID and resolved share ID | Operator-managed rotation |
+| Operational logs | Server operator | Request ID and resolved share ID | One active file and five 10 MB archives on the data volume by default |
 
 Recipients never receive the ID or reference. [The PRD](../../PRD.md#identifying-a-share) distinguishes the private reference from the generated route. A full transfer means the server sent the file. It cannot establish that the recipient saved it.
 

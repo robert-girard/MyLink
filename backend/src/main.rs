@@ -14,6 +14,7 @@ async fn main() -> std::process::ExitCode {
     std::panic::set_hook(Box::new(|_| operations::failure("process", "panic")));
     let args: Vec<_> = env::args_os().skip(1).collect();
     let interactive = !args.is_empty();
+    let _writer = (!interactive).then(operations::start_file_logging);
     match run(args).await {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err((operation, message)) => {
@@ -74,8 +75,24 @@ async fn run(args: Vec<std::ffi::OsString>) -> Result<(), (&'static str, &'stati
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
+    .with_graceful_shutdown(shutdown_signal())
     .await
     .map_err(|_| ("server.serve", "HTTP server failed."))
+}
+
+// Let in-flight handlers finish and the log writer drain on Docker stop or Ctrl-C.
+async fn shutdown_signal() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{signal, SignalKind};
+        if let Ok(mut terminate) = signal(SignalKind::terminate()) {
+            tokio::select! {
+                _ = terminate.recv() => return,
+                _ = tokio::signal::ctrl_c() => return,
+            }
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
 }
 
 async fn admin(state: &AppState, args: &[String]) -> Result<(), &'static str> {

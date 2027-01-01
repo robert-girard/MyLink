@@ -1,4 +1,4 @@
-//! Only these fields reach stdout. Never format a request, a rejection or a DB error.
+//! Only these fields reach stdout and the log files. Never format a request, a rejection or a DB error.
 use axum::{
     extract::{MatchedPath, Request},
     http::{Method, StatusCode},
@@ -11,6 +11,10 @@ use std::{
     io::{self, Write},
     time::{Instant, SystemTime},
 };
+
+mod file_writer;
+
+pub use file_writer::start_file_logging;
 
 #[derive(Serialize)]
 struct Event {
@@ -30,7 +34,12 @@ struct Http {
     duration_ms: u128,
 }
 
-fn emit(level: &'static str, operation: &'static str, result: &'static str, request: Option<Http>) {
+fn write_stdout(
+    level: &'static str,
+    operation: &'static str,
+    result: &'static str,
+    request: Option<Http>,
+) -> Option<Vec<u8>> {
     let event = Event {
         time_ms: SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -41,10 +50,21 @@ fn emit(level: &'static str, operation: &'static str, result: &'static str, requ
         result,
         request,
     };
-    // Write whole lines under one lock. A closed collector must not panic a handler.
-    if let Ok(line) = serde_json::to_string(&event) {
-        let _ = writeln!(io::stdout().lock(), "{line}");
+    let mut line = serde_json::to_vec(&event).ok()?;
+    line.push(b'\n');
+    let _ = io::stdout().lock().write_all(&line);
+    Some(line)
+}
+
+fn emit(level: &'static str, operation: &'static str, result: &'static str, request: Option<Http>) {
+    if let Some(line) = write_stdout(level, operation, result, request) {
+        file_writer::enqueue(line);
     }
+}
+
+fn file_warning(result: &'static str) {
+    // Never send a writer failure back to the writer.
+    let _ = write_stdout("WARN", "logs.write", result, None);
 }
 
 pub fn failure(operation: &'static str, reason: &'static str) {

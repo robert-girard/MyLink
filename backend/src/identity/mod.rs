@@ -18,6 +18,7 @@ macro_rules! sql {
 mod accounts;
 mod audit;
 pub(crate) mod delay;
+mod history;
 mod password;
 pub use password::validate_password;
 mod session;
@@ -26,6 +27,7 @@ pub(crate) mod transport;
 pub(crate) fn routes() -> axum::Router<AppState> {
     session::routes()
         .merge(accounts::routes())
+        .merge(history::routes())
         .layer(axum::extract::DefaultBodyLimit::max(8192))
 }
 

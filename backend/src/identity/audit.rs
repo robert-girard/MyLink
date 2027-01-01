@@ -8,6 +8,9 @@ pub(super) enum Action {
     Initialize(i64),
     Recover(i64),
     List,
+    ReadAudit,
+    ReadPolicy,
+    SetPolicy(Option<(i64, i64)>),
     Create(Option<i64>),
     Reset(i64),
     Promote(i64),
@@ -21,6 +24,9 @@ impl Action {
         let (action, id) = match self {
             Self::Initialize(id) => ("root.initialize", id),
             Self::Recover(id) => ("root.recover", id),
+            Self::ReadAudit => return ("audit.list", "audit".into()),
+            Self::ReadPolicy => return ("audit.policy.read", "retention".into()),
+            Self::SetPolicy(_) => return ("audit.policy.update", "retention".into()),
             Self::List => return ("account.list", "accounts".into()),
             Self::Create(None) => return ("account.create", "accounts".into()),
             Self::Create(Some(id)) => ("account.create", id),
@@ -43,6 +49,10 @@ impl AppState {
         denied: bool,
     ) -> Result<(), Error> {
         let (name, target) = action.fields();
+        let (previous, new) = match action {
+            Action::SetPolicy(Some((old, days))) if !denied => (Some(old), Some(days)),
+            _ => (None, None),
+        };
         let role = match actor {
             Some(account) => account.role.as_str(),
             None if denied => "anonymous",
@@ -51,14 +61,14 @@ impl AppState {
         let result = if denied { "denied" } else { "success" };
         let row = db
             .execute_raw(sql!(
-                "INSERT INTO audit_events(time_ms,actor_id,actor_role,action,target,result)
-             VALUES(?,?,?,?,?,?)",
+                "INSERT INTO audit_events(time_ms,actor_id,actor_role,action,target,result,previous_days,new_days)
+             VALUES(?,?,?,?,?,?,?,?)",
                 self.millis(),
                 actor.map(|a| a.id),
                 role,
                 name,
                 target,
-                result
+                result, previous, new
             ))
             .await?;
         if row.rows_affected() != 1 {
@@ -110,7 +120,12 @@ impl AppState {
             Err(Error::Unauthorized) => return Err(self.deny_action(tx, None, action).await?),
             Err(e) => return Err(e),
         };
-        if actor.temporary || !matches!(actor.role.as_str(), "admin" | "root") {
+        let root_only = matches!(
+            action,
+            Action::ReadAudit | Action::ReadPolicy | Action::SetPolicy(_)
+        );
+        let permitted = actor.role == "root" || (!root_only && actor.role == "admin");
+        if actor.temporary || !permitted {
             return Err(self.deny_action(tx, Some(&actor), action).await?);
         }
         Ok((tx, actor))

@@ -81,6 +81,9 @@ fn operation(request: &Request) -> &'static str {
         .get::<MatchedPath>()
         .map(MatchedPath::as_str);
     match path {
+        Some("/api/audit") => "audit.list",
+        Some("/api/audit/retention") if request.method() == Method::PUT => "audit.policy.update",
+        Some("/api/audit/retention") => "audit.policy.read",
         Some("/api/health") => "health",
         Some("/api/login") => "session.login",
         Some("/api/logout") => "session.logout",

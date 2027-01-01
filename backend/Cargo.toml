@@ -14,7 +14,7 @@ resolver = "2"
 axum = "0.8"
 serde = { version = "1", features = ["derive"] }
 sea-orm = { version = "2.0", features = ["sqlx-sqlite", "runtime-tokio-rustls", "macros"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "signal"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "fs", "signal", "time"] }
 tower-http = { version = "0.6", features = ["fs"] }
 mylink-migration = { path = "migration" }
 argon2 = "0.5"

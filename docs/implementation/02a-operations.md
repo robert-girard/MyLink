@@ -31,3 +31,18 @@ Follow [ADR 0003](../adr/0003-operational-logging.md) and [ADR 0005](../adr/0005
 - **T46** — Exercise successful, failed and unmatched requests with synthetic sensitive data. Compare stdout and file JSON byte for byte, cross the rotation threshold and check the five numbered archives across container replacement. Repeat with `MYLINK_LOG_FILES=false` and real share operations from phases 3–5. Inspect proxy and audit output for the same exclusions.
 - **T47** — Exercise interactive and unattended initialization, recovery, account changes and denied actions. Check atomic rollback, persistence and absence of credentials. Restart with existing root and confirm no duplicate setup event.
 - **T48** — Deploy twice, with an external proxy and with the example overlay. Verify forwarding, throttling and secure cookies. Confirm no public backend port and repeat root bootstrap and replacement on the same volume.
+
+## Review and verification evidence
+
+| Review order | Implementation | Evidence |
+| --- | --- | --- |
+| [1. Operational logs](https://github.com/robert-girard/MyLink/pull/19) | JSON service events and HTTP response middleware | [Production binary tests](../../backend/tests/operations.rs) cover fallback paths, untrusted input, errors and denials with verbose logging requested. |
+| [2. Audit writes](https://github.com/robert-girard/MyLink/pull/20) | SQLite migration and atomic root and administrator operations | [Startup tests](../../backend/tests/startup.rs) and [audit tests](../../backend/tests/identity/audit.rs) exercise upgrade, rollback, denials and restart. |
+| [3. Root access](https://github.com/robert-girard/MyLink/pull/21) | Searchable audit API, retention settings and purge | The controlled clock covers expiry at the exact deadline, downtime and changes to retention. |
+| 4. Deployment | [Proxy choice](../../README.md#production-https), [operational logs](../../README.md#operational-logs) and [container CI](../../.github/workflows/ci.yml) | [Deployment test](../../deploy/tests/operations.sh) checks the built image with optional Nginx and a separate Caddy container, including JSONL file creation, rotation and persistence across replacement. |
+
+All 26 locked workspace tests and strict Clippy passed locally. With both Nginx and Caddy, the deployment test compared stdout with the archived and current JSONL files across container replacement. Both deployments preserved the root account and excluded synthetic secrets from the inspected output. Separate Docker checks confirmed that the health endpoint still responds when file logging is disabled or the log directory is read-only.
+
+To repeat the integration checks on a Linux Docker host, run `bash deploy/tests/operations.sh` from the repository root with Docker Compose, ACL tools, OpenSSL, curl and Python 3. The test uses temporary TLS material, loopback ports and disposable volumes. It requires the Nginx example subnet to be available. CI passes the freshly built image tag to the script.
+
+Repeat T46 as shares become available. Administrative cancellation and limit changes follow in phase 3, with history UI and settings controls in phase 6.

@@ -75,3 +75,9 @@ jobs:
           file: deploy/docker/Dockerfile
           push: false
           tags: mylink:ci
+          load: true
+      - name: Exercise external and bundled proxies, application log rotation and replacement
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y acl
+          bash deploy/tests/operations.sh mylink:ci

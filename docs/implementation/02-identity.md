@@ -1,6 +1,6 @@
 # 2. Identity and access
 
-[Plan](README.md) · [Next phase](03-storage.md) · [PRD §6](../../PRD.md#6-accounts-and-permissions) · [PRD §8](../../PRD.md#8-access-control)
+[Plan](README.md) · [Next phase](02a-operations.md) · [PRD §6](../../PRD.md#6-accounts-and-permissions) · [PRD §8](../../PRD.md#8-access-control)
 
 Give the operator a recoverable root account and senders a protected sign-in flow. Establish authorization before exposing file operations.
 
@@ -39,7 +39,7 @@ Review the stack in order. Each branch builds on the previous one.
 3. **Production components** — build Navigation, PasswordDelay, LoginForm and ChangePasswordForm in roadmap order. Exercise keyboard and form transitions in Storybook, run accessibility checks and review pinned references at all five sizes.
 4. **Browser integration** — connect React to the real API, exercise reload, delay, mandatory replacement, permitted navigation and logout across the Playwright matrix. Record evidence and outstanding manual checks.
 
-Account management pages are phase 6. The signed-in shell identifies future destinations until their pages land. Phase 3 extends account removal with storage cleanup. Phase 4 reuses the delay policy for protected shares.
+[Phase 2a](02a-operations.md) adds persistent logs, transactional audit and a proxy-independent Compose deployment after the identity stack. Account management pages are phase 6. The signed-in shell identifies future destinations until their pages land. Phase 3 extends account removal with storage cleanup. Phase 4 reuses the delay policy for protected shares.
 
 ## Review and verification evidence
 

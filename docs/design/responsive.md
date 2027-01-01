@@ -95,10 +95,10 @@ The abbreviated URL in the wide wireframe represents a full link that wraps in t
 1. Show the dotted drop area with rounded corners and a visible **Select file** control.
    A tap anywhere in the area opens the file picker once. Keep drag and drop available on devices that support it.
 2. After selection, show the file name, size and upload time estimate.
-   Place the optional password fields and lifetime control before **Share**.
+   Place the optional private reference and password fields and lifetime control before **Share**.
 3. During the upload, keep the progress bar, percentage, time estimate and **Cancel upload** together.
    Keep the group visible without covering a field or its error message.
-4. After the upload, show the complete link with a prominent **Copy link** button.
+4. After the upload, show the share ID separately from the complete link with a prominent **Copy link** button.
    A separate **Share link** action can open the device share menu.
    Pass only the link to the menu. If the menu is unavailable or the sender closes it, keep the link and copy action available.
 
@@ -123,11 +123,11 @@ Keep the same transfer and server deadlines when the layout changes.
 
 | View | Narrow layout | Access |
 | --- | --- | --- |
-| My shares | Stack one card for each share. Show the file name, status, expiry time, link and actions. | A sender can copy a link or cancel a share. |
-| All shares | Group the sender, file name, size, status and times with **Cancel share**. | Administrator permissions alone give no access to another sender’s link, password or file contents. |
+| My shares | Stack one card per share. Wrap the ID and private reference in both tabs. | Owners can copy or cancel in Active and review times and outcomes in History. |
+| All shares | Group the share ID, sender, file name, size, status and times with **Cancel share**. | Administrator permissions alone give no access to another sender’s reference, link, password or file contents. |
 | Accounts | Group each account name and role with its permitted actions. | Apply the root administrator restrictions in [section 6](../../PRD.md#6-accounts-and-permissions). |
-| Settings | Stack each label, value, unit and error message together. | Administrators can change the same settings at every width. |
-| Event history | Group the sender identifier, times and outcome for each entry. | Only administrators can see this view. |
+| Settings | Stack each label, value, unit and error message together. | Keep audit retention exclusive to root at every width. |
+| Event history | Stack search and filters. Group each share outcome or administrative action in one card. | Administrators see Share activity. Only root sees Administrative activity. |
 
 Use a labeled menu button on narrow screens. Indicate whether the menu is open.
 When the menu closes, return focus to the button unless the user navigates to another page.

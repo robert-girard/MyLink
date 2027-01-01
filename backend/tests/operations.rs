@@ -1,6 +1,7 @@
 use serde_json::Value;
 use std::{
     collections::HashSet,
+    fs,
     io::{Read, Write},
     net::{TcpListener, TcpStream},
     process::{Command, Stdio},
@@ -26,6 +27,8 @@ fn startup_errors_never_format_db_or_config_input() {
         .unwrap();
     assert!(!output.status.success());
     assert!(output.stderr.is_empty());
+    let file = fs::read(dir.path().join("data/logs/mylink.jsonl")).unwrap();
+    assert_eq!(file, output.stdout);
     let line = String::from_utf8(output.stdout).unwrap();
     assert!(!line.contains("Private"));
     assert_eq!(
@@ -35,7 +38,44 @@ fn startup_errors_never_format_db_or_config_input() {
 }
 
 #[test]
-fn production_stdout_only_has_allowed_fields_even_for_rejections_and_fallback() {
+fn disabling_file_logs_keeps_stdout_and_creates_no_log_directory() {
+    let dir = tempfile::tempdir().unwrap();
+    let output = service(dir.path())
+        .env("MYLINK_LOG_FILES", "false")
+        .env("MYLINK_DATABASE_URL", "PrivateInvalidURL")
+        .output()
+        .unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()["operation"],
+        "storage.open"
+    );
+    assert!(!dir.path().join("data/logs").exists());
+}
+
+#[test]
+fn unavailable_log_file_warns_without_hiding_the_original_event() {
+    let dir = tempfile::tempdir().unwrap();
+    // A directory at the file path fails even when running tests as root.
+    fs::create_dir_all(dir.path().join("data/logs/mylink.jsonl")).unwrap();
+    let output = service(dir.path())
+        .env("MYLINK_DATABASE_URL", "PrivateInvalidURL")
+        .output()
+        .unwrap();
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(!stdout.contains("Private"));
+    let events: Vec<Value> = stdout
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert!(events.iter().any(|e| e["operation"] == "storage.open"));
+    assert!(events
+        .iter()
+        .any(|e| e["operation"] == "logs.write" && e["level"] == "WARN"));
+}
+
+#[test]
+fn both_outputs_only_have_allowed_fields_even_for_rejections_and_fallback() {
     let dir = tempfile::tempdir().unwrap();
     let address = TcpListener::bind("127.0.0.1:0")
         .unwrap()
@@ -77,9 +117,19 @@ fn production_stdout_only_has_allowed_fields_even_for_rejections_and_fallback() 
         socket.read_to_string(&mut response).unwrap();
         responses.push(response);
     }
+    // The file writer is asynchronous. Wait for complete records before killing the server.
+    let file = dir.path().join("data/logs/mylink.jsonl");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if fs::read_to_string(&file).is_ok_and(|s| s.matches('\n').count() > cases.len()) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
     child.kill().unwrap();
     let output = child.wait_with_output().unwrap();
     assert!(output.stderr.is_empty());
+    assert_eq!(fs::read(file).unwrap(), output.stdout);
     let logs = String::from_utf8(output.stdout).unwrap();
     assert!(!logs.contains("Private"));
     let mut events = logs

@@ -84,7 +84,13 @@ Run `docker compose -f deploy/docker/compose.yaml exec -it mylink mylink admin r
 
 ### Operational logs
 
-The server emits one JSON line on stdout for each startup result and each HTTP response. Service records include Unix time in milliseconds (`time_ms`), `level`, `operation` and a fixed `result`. HTTP records add a fresh random `request_id`, allowlisted `method`, numeric `status` and `duration_ms` to response headers. This timing measures handler completion. A future file transfer needs its own completion event.
+The server writes each startup result and HTTP response as one JSON line to stdout and to `data/logs/mylink.jsonl`. In Docker, the file lives in the existing `mylink-data` volume at `/app/data/logs/mylink.jsonl`. No host logging service is required. Use `docker logs` for live output or read the files on the volume for earlier containers.
+
+MyLink rotates the file at 10 MB (10,000,000 bytes) and keeps five archives, from `mylink.jsonl.1` (newest) through `mylink.jsonl.5`. Allow about 60 MB on the volume in addition to the database and shared files. Restrict access to logs and backups. If you already retain stdout elsewhere, set `MYLINK_LOG_FILES=false` to disable file logging.
+
+File output is best effort. If the background queue fills or the file cannot be written, MyLink reports a `logs.write` warning on stdout and continues serving requests. Some records may be missing from the files.
+
+Service records include Unix time in milliseconds (`time_ms`), `level`, `operation` and a fixed `result`. HTTP records add a fresh random `request_id`, allowlisted `method`, numeric `status` and `duration_ms` to the log line. This timing measures handler completion. A future file transfer needs its own completion event.
 
 | Input | Operations or results |
 | --- | --- |

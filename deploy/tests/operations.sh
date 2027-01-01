@@ -83,8 +83,9 @@ for edge in nginx external; do
     test "$(curl -4 -sS -o /dev/null -w '%{http_code}' "$http/")" = 308
     test "$(https -o /dev/null -w '%{http_code}' -H 'Cookie: SyntheticPrivateCookie' \
         -H 'Referer: https://localhost/SyntheticPrivateLink' "$url/SyntheticPrivateRoute?SyntheticPrivateQuery")" = 404
-    first=$(post -H 'X-Forwarded-For: 192.0.2.1' -d '{"name":"operator","password":"SyntheticPrivateBad"}' "$url/api/login")
-    second=$(post -H 'X-Forwarded-For: 192.0.2.2' -d '{"name":"operator"}' "$url/api/delay")
+    # The delay survives replacement. Keep it separate from the root login checked below.
+    first=$(post -H 'X-Forwarded-For: 192.0.2.1' -d '{"name":"SyntheticPrivateProbe","password":"SyntheticPrivateBad"}' "$url/api/login")
+    second=$(post -H 'X-Forwarded-For: 192.0.2.2' -d '{"name":"SyntheticPrivateProbe"}' "$url/api/delay")
     python3 - "$first" "$second" <<'PY'
 import json,sys
 a,b=map(json.loads,sys.argv[1:])

@@ -2,6 +2,8 @@
 
 MyLink is a self-hostable, temporary file sharing service. Product requirements are in [PRD.md](PRD.md), and the design system is in [docs/design](docs/design/README.md). Follow the [Release 1 implementation plan](docs/implementation/README.md) for phase order, acceptance criteria and PRD coverage.
 
+[Storage API](docs/implementation/03-storage.md#server-api) · [System and data model](docs/adr/0006-storage.md) · [Deletion and recovery](docs/adr/0007-removal.md)
+
 ## Local development
 
 - Frontend: `cd frontend && npm install && npm run dev`
@@ -45,6 +47,7 @@ export MYLINK_EDGE=external
 Use [external.yaml](deploy/docker/external.yaml) with Caddy, Nginx Proxy Manager, Traefik or another proxy. Direct requests to `http://mylink:3000` over the shared network. For a custom deployment, the base service can join your own network with `MYLINK_TRUSTED_PROXY` in the container environment. A non-loopback listener requires this setting.
 
 - Terminate TLS and redirect HTTP at the public edge. Overwrite incoming forwarding headers. Send exactly one `X-Forwarded-Proto: https` and one `X-Forwarded-For` containing the client IP. MyLink rejects untrusted peers and multiple addresses. The client IP scopes login throttling.
+- Stream PUT bodies without proxy request buffering and allow the configured file size. MyLink checks each chunk against the authenticated reservation. Keep one running server per persistent volume.
 - Check access **and** error output for request URLs, query strings, headers, cookies, bodies and upstream failures. Disable channels that cannot exclude sensitive fields. See the [proxy contract](docs/adr/0003-operational-logging.md#proxy-contract).
 - Loopback development without a trusted proxy ignores forwarding headers and uses a separate development cookie.
 

@@ -22,7 +22,7 @@ pub(super) fn routes() -> Router<AppState> {
 }
 
 #[derive(Serialize)]
-pub(super) struct Account {
+pub(crate) struct Account {
     pub id: i64,
     pub name: String,
     pub role: String,
@@ -73,7 +73,7 @@ impl AppState {
             .ok_or(Error::Unauthorized)
     }
 
-    pub(super) async fn actor(
+    pub(crate) async fn actor(
         &self,
         db: &impl ConnectionTrait,
         headers: &HeaderMap,

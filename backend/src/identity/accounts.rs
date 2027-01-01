@@ -214,10 +214,14 @@ async fn remove(
 ) -> Result<StatusCode, Error> {
     let action = Action::Remove(id);
     let (tx, actor, _) = state.manage_target(&headers, id, action).await?;
-    // AC-12: integrate transfer cancellation and durable cleanup here when storage lands.
+    let removed = state.cancel_account(&tx, id, &actor).await?;
     // The sessions foreign key cascades in this same transaction.
     tx.execute_raw(sql!("DELETE FROM accounts WHERE id=?", id))
         .await?;
     state.commit_action(tx, Some(&actor), action).await?;
+    for event in removed {
+        event.log();
+    }
+    state.cleanup().await?;
     Ok(StatusCode::NO_CONTENT)
 }

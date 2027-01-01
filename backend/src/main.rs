@@ -1,5 +1,5 @@
 mod bootstrap;
-mod operations;
+use backend::operations;
 
 use std::{env, net::SocketAddr, time::SystemTime};
 
@@ -63,6 +63,33 @@ async fn run(args: Vec<std::ffi::OsString>) -> Result<(), (&'static str, &'stati
             "Configure MYLINK_TRUSTED_PROXY for non-loopback listeners.",
         ));
     }
+    // The active writer registry belongs to one server. Two servers must never
+    // recover the same volume concurrently or discard each other's reservations.
+    #[cfg(unix)]
+    let _volume_lock = {
+        let dir = std::fs::File::open(&state.files)
+            .map_err(|_| ("storage.lock", "Cannot open private storage."))?;
+        dir.try_lock().map_err(|_| {
+            (
+                "storage.lock",
+                "Cannot lock private storage for exclusive use.",
+            )
+        })?;
+        dir
+    };
+    state
+        .recover_storage()
+        .await
+        .map_err(|_| ("storage.recover", "database failure"))?;
+    let storage = state.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            if storage.maintain_storage().await.is_err() {
+                operations::failure("storage.maintenance", "database failure");
+            }
+        }
+    });
     let maintenance = state.clone();
     tokio::spawn(async move {
         loop {

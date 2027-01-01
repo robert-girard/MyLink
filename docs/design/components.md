@@ -59,6 +59,8 @@ The file handoff is the primary visual pattern for both sender and recipient. Us
 
 ### File summary
 
+FileSummary displays decimal sizes. From 1 GB it uses one decimal place, so 2,500,000,000 and 2,500,000,001 bytes both read 2.5 GB. FileDropzone compares the original byte count against the exact server limit. An invalid replacement clears the selection and reports the reason.
+
 Show the file icon, name in semibold 18px type and a separate metadata line for size. Display the estimate for the sender and the appropriate status or browser claim notice for the recipient. Keep the file name left aligned and wrap long names including their extensions. Use a shrinkable text column (for example, `min-width: 0` and `overflow-wrap: anywhere`).
 
 ### Upload progress

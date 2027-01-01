@@ -1,0 +1,89 @@
+.ml-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ml-space-3);
+  color: var(--ml-color-muted);
+  font-size: var(--ml-type-detail);
+  overflow-wrap: anywhere;
+}
+
+.ml-file-icon {
+  width: var(--ml-file-icon-size);
+  height: var(--ml-file-icon-size);
+  color: var(--ml-color-action);
+}
+
+.ml-file bdi {
+  display: block;
+  color: var(--ml-color-ink);
+  font-size: var(--ml-type-file);
+  font-weight: var(--ml-weight-semibold);
+  white-space: pre-wrap;
+}
+
+.ml-file > span > span { display: block; }
+
+.ml-button.ml-drop {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-content: center;
+  min-height: 9rem;
+  padding: var(--ml-space-4);
+  gap: var(--ml-space-4);
+  text-align: left;
+  border: var(--ml-drop-border-width) dotted var(--ml-color-outline);
+  border-radius: var(--ml-radius-panel);
+  color: var(--ml-color-ink);
+  --pressed-text: var(--ml-color-ink);
+}
+
+.ml-drop > span { pointer-events: none; max-width: 100%; }
+.ml-drop .ml-file { font-weight: var(--ml-weight-regular); }
+.ml-drop > span:first-child:not(.ml-file) {
+  display: flex;
+  align-items: center;
+  gap: var(--ml-space-3);
+}
+
+.ml-drop[data-dragging=true] {
+  background: var(--ml-color-action-tint);
+  border-color: var(--ml-color-action);
+}
+
+.ml-drop__select {
+  padding: var(--ml-space-3) var(--ml-space-4);
+  border: var(--ml-border-width) solid var(--ml-color-outline);
+  border-radius: var(--ml-radius-control);
+  background: var(--ml-color-surface);
+  color: var(--ml-color-action);
+}
+
+.ml-handoff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ml-space-3);
+}
+
+.ml-url {
+  padding: var(--ml-space-3);
+  border-radius: var(--ml-radius-control);
+  background: var(--ml-color-action-tint);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.ml-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ml-space-3);
+}
+
+@media (max-width: 479px) {
+  .ml-link-actions > button { width: 100%; }
+}
+
+@media (min-width: 768px) {
+  .ml-button.ml-drop { padding: var(--ml-space-5); }
+}

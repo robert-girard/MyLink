@@ -65,12 +65,14 @@ Build the reusable MyLink patterns needed for signing in, sharing one file and r
 | 15 | [PasswordDelay](#passworddelay) | Countdown, Alert | ☑ | ☑ | ☐ | ☑ |
 | 16 | [LoginForm](#loginform) | TextInput, PasswordInput, FormField, Button, Alert, PasswordDelay | ☑ | ☑ | ☐ | ☑ |
 | 17 | [ChangePasswordForm](#changepasswordform) | PasswordInput, FormField, Button, Alert | ☑ | ☑ | ☐ | ☑ |
-| 18 | [FileSummary](#filesummary) | Shared styles | ☐ | ☐ | ☐ | ☐ |
-| 19 | [FileDropzone](#filedropzone) | Button, FormField, FileSummary, Alert | ☐ | ☐ | ☐ | ☐ |
-| 20 | [UploadProgress](#uploadprogress) | FileSummary, ProgressBar, Button, Alert | ☐ | ☐ | ☐ | ☐ |
-| 21 | [ShareLink](#sharelink) | Button, Alert | ☐ | ☐ | ☐ | ☐ |
-| 22 | [DownloadPanel](#downloadpanel) | Panel, FileSummary, Button, Alert, StatusBadge | ☐ | ☐ | ☐ | ☐ |
-| 23 | [RetryPanel](#retrypanel) | Countdown, Button, Alert, StatusBadge | ☐ | ☐ | ☐ | ☐ |
+| 18 | [FileSummary](#filesummary) | Shared styles | ☑ | ☑ | ☐ | ☐ |
+| 19 | [FileDropzone](#filedropzone) | Button, FormField, FileSummary, Alert | ☑ | ☑ | ☐ | ☐ |
+| 20 | [UploadProgress](#uploadprogress) | FileSummary, ProgressBar, Button, Alert | ☑ | ☑ | ☐ | ☐ |
+| 21 | [ShareLink](#sharelink) | Button, Alert | ☑ | ☑ | ☐ | ☐ |
+| 22 | [DownloadPanel](#downloadpanel) | Panel, FileSummary, Button, Alert, StatusBadge | ☑ | ☑ | ☐ | ☐ |
+| 23 | [RetryPanel](#retrypanel) | Countdown, Button, Alert, StatusBadge | ☑ | ☑ | ☐ | ☐ |
+
+[Phase 3](../implementation/03-storage.md) adds 39 file handoff stories and 195 visual references for items 18–23. Each production source and matching story live in [components](../../frontend/src/components/). Tested remains open for manual device and screen reader checks. App follows in phases 4 and 5.
 
 [Phase 2 verification](../implementation/02-identity.md) tracks the production components in [frontend/src/components](../../frontend/src/components/). Navigation, PasswordDelay, LoginForm and ChangePasswordForm each have a matching `.stories.tsx` file. Keep Tested open pending manual device and assistive technology checks.
 

@@ -2,6 +2,7 @@ import type { Role } from './components/Navigation';
 import type { Delay } from './components/LoginForm';
 
 export interface Session {
+  id: number;
   name: string;
   role: Role;
   temporary: boolean;

@@ -4,33 +4,11 @@ import { Button } from './components/Button';
 import { ChangePasswordForm } from './components/ChangePasswordForm';
 import { LoginForm, type Delay } from './components/LoginForm';
 import { destinations, fragment, Navigation } from './components/Navigation';
+import { RecipientRoute, SenderRoute } from './TransferRoutes';
 import { Panel } from './components/Panel';
 import { login, logout, replace, restore, type Session } from './identity';
 
 export default function App() {
-  const [session, setSession] = useState<Session>();
-  const [delay, setDelay] = useState<Delay>();
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [changing, setChanging] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
-  const [message, setMessage] = useState('');
-  const [hash, setHash] = useState(location.hash);
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    let ignore = false;
-    restore().then(result => {
-      if (ignore) return;
-      setSession(result.session);
-      setDelay(result.delay);
-      setLoading(false);
-    }).catch(() => {
-      if (!ignore) setFailed(true);
-    });
-    return () => { ignore = true; };
-  }, []);
-
   // Android can keep the old scroll position when rotation resizes the keyboard.
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -55,6 +33,35 @@ export default function App() {
       window.removeEventListener('resize', revealField);
       viewport?.removeEventListener('resize', revealField);
     };
+  }, []);
+
+  return /^\/[a-z]+(?:-[a-z]+){2,4}$/.test(location.pathname)
+    ? <RecipientRoute route={location.pathname} />
+    : <AccountRoute />;
+}
+
+function AccountRoute() {
+  const [session, setSession] = useState<Session>();
+  const [delay, setDelay] = useState<Delay>();
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [message, setMessage] = useState('');
+  const [hash, setHash] = useState(location.hash);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    let ignore = false;
+    restore().then(result => {
+      if (ignore) return;
+      setSession(result.session);
+      setDelay(result.delay);
+      setLoading(false);
+    }).catch(() => {
+      if (!ignore) setFailed(true);
+    });
+    return () => { ignore = true; };
   }, []);
 
   function signedIn(account?: Session) {
@@ -135,7 +142,9 @@ export default function App() {
     <main id="main" tabIndex={-1} className="app-shell">
       <h1 tabIndex={-1} ref={heading}>{title}</h1>
       {message && <Alert tone="error" announce="urgent">{message}</Alert>}
-      <Panel>
+      {session && current === 'Share' ? <SenderRoute key={session.id} onSessionEnd={() => {
+        void restore().then(result => signedIn(result.session)).catch(() => signedIn());
+      }} /> : <Panel>
         {!session
           ? <LoginForm initialDelay={delay} onLogin={(name, password) => login(name, password, signedIn)} />
           : session.temporary ? <>
@@ -143,9 +152,9 @@ export default function App() {
             <Button variant="tertiary" disabled={changing} onClick={signOut} pending={signingOut}>Sign out</Button>
           </> : <>
             <p>Signed in as <strong>{session.name}</strong>.</p>
-            <p>{current === 'Share' ? 'File sharing is not available yet.' : 'This page is not available yet.'}</p>
+            <p>This page is not available yet.</p>
           </>}
-      </Panel>
+      </Panel>}
       {signingOut && <p role="status">Signing out…</p>}
     </main>
   </>;

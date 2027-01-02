@@ -17,7 +17,7 @@ This folder defines the delivery order and acceptance criteria for MyLink Releas
 
 ## Architecture decisions
 
-[ADR 0003 · Operational logging and proxy choice](../adr/0003-operational-logging.md) · [ADR 0004 · Share visibility](../adr/0004-share-visibility.md) · [ADR 0005 · History and audit UI](../adr/0005-history-and-audit.md) · [ADR 0006 · Storage and publication](../adr/0006-storage.md) · [ADR 0007 · Removal and recovery](../adr/0007-removal.md)
+[ADR 0003 · Operational logging and proxy choice](../adr/0003-operational-logging.md) · [ADR 0004 · Share visibility](../adr/0004-share-visibility.md) · [ADR 0005 · History and audit UI](../adr/0005-history-and-audit.md) · [ADR 0006 · Storage and publication](../adr/0006-storage.md) · [ADR 0007 · Removal and recovery](../adr/0007-removal.md) · [ADR 0008 · Share and Receive](../adr/0008-share-and-receive.md)
 
 ## Who can see each record?
 

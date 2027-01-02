@@ -43,12 +43,12 @@ Establish the shared controls, visual feedback and basic containers that the sen
 | 2 | [FormField](#formfield) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 3 | [TextInput](#textinput) | FormField | ☑ | ☑ | ☑ | ☑ |
 | 4 | [PasswordInput](#passwordinput) | TextInput, Button | ☑ | ☑ | ☐ | ☑ |
-| 5 | [Select](#select) | FormField | ☑ | ☑ | ☑ | ☐ |
+| 5 | [Select](#select) | FormField | ☑ | ☑ | ☑ | ☑ |
 | 6 | [Checkbox](#checkbox) | FormField | ☑ | ☑ | ☑ | ☐ |
 | 7 | [Panel](#panel) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 8 | [Alert](#alert) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 9 | [StatusBadge](#statusbadge) | Shared styles | ☑ | ☑ | ☑ | ☐ |
-| 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☑ | ☐ |
+| 10 | [ProgressBar](#progressbar) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 11 | [Countdown](#countdown) | Shared styles | ☑ | ☑ | ☑ | ☑ |
 | 12 | [EmptyState](#emptystate) | Button | ☑ | ☑ | ☑ | ☐ |
 | 13 | [Dialog](#dialog) | Button, Panel | ☑ | ☑ | ☑ | ☐ |
@@ -65,14 +65,14 @@ Build the reusable MyLink patterns needed for signing in, sharing one file and r
 | 15 | [PasswordDelay](#passworddelay) | Countdown, Alert | ☑ | ☑ | ☐ | ☑ |
 | 16 | [LoginForm](#loginform) | TextInput, PasswordInput, FormField, Button, Alert, PasswordDelay | ☑ | ☑ | ☐ | ☑ |
 | 17 | [ChangePasswordForm](#changepasswordform) | PasswordInput, FormField, Button, Alert | ☑ | ☑ | ☐ | ☑ |
-| 18 | [FileSummary](#filesummary) | Shared styles | ☑ | ☑ | ☐ | ☐ |
-| 19 | [FileDropzone](#filedropzone) | Button, FormField, FileSummary, Alert | ☑ | ☑ | ☐ | ☐ |
-| 20 | [UploadProgress](#uploadprogress) | FileSummary, ProgressBar, Button, Alert | ☑ | ☑ | ☐ | ☐ |
-| 21 | [ShareLink](#sharelink) | Button, Alert | ☑ | ☑ | ☐ | ☐ |
+| 18 | [FileSummary](#filesummary) | Shared styles | ☑ | ☑ | ☐ | ☑ |
+| 19 | [FileDropzone](#filedropzone) | Button, FormField, FileSummary, Alert | ☑ | ☑ | ☐ | ☑ |
+| 20 | [UploadProgress](#uploadprogress) | FileSummary, ProgressBar, Button, Alert | ☑ | ☑ | ☐ | ☑ |
+| 21 | [ShareLink](#sharelink) | Button, Alert | ☑ | ☑ | ☐ | ☑ |
 | 22 | [DownloadPanel](#downloadpanel) | Panel, FileSummary, Button, Alert, StatusBadge | ☑ | ☑ | ☐ | ☐ |
 | 23 | [RetryPanel](#retrypanel) | Countdown, Button, Alert, StatusBadge | ☑ | ☑ | ☐ | ☐ |
 
-[Phase 3](../implementation/03-storage.md) adds 39 file handoff stories and 195 visual references for items 18–23. Each production source and matching story live in [components](../../frontend/src/components/). Tested remains open for manual device and screen reader checks. App follows in phases 4 and 5.
+[Phase 3](../implementation/03-storage.md) adds 39 file handoff stories and 195 visual references for items 18–23. Each production source and matching story live in [components](../../frontend/src/components/). Tested remains open for manual device and screen reader checks. The [live Share flow](../implementation/04-share-and-receive.md#verification-evidence) verifies items 18–21, Select and ProgressBar. DownloadPanel and RetryPanel need live transfers in phase 5.
 
 [Phase 2 verification](../implementation/02-identity.md) tracks the production components in [frontend/src/components](../../frontend/src/components/). Navigation, PasswordDelay, LoginForm and ChangePasswordForm each have a matching `.stories.tsx` file. Keep Tested open pending manual device and assistive technology checks.
 
@@ -82,10 +82,10 @@ Compose the first complete application journeys and verify them through Playwrig
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 24 | [SharePage](#sharepage) | Navigation, Panel, FileDropzone, FormField, TextInput, PasswordInput, Select, Button, UploadProgress, ShareLink, Alert | ☑ | ☑ | ☐ | ☐ |
+| 24 | [SharePage](#sharepage) | Navigation, Panel, FileDropzone, FormField, TextInput, PasswordInput, Select, Button, UploadProgress, ShareLink, Alert | ☑ | ☑ | ☐ | ☑ |
 | 25 | [ReceivePage](#receivepage) | Panel, PasswordInput, PasswordDelay, DownloadPanel, RetryPanel, Button, Alert | ☑ | ☑ | ☐ | ☐ |
 
-The two page compositions have 19 stories and 95 reviewed visual references. Track live API coverage in [phase 4](../implementation/04-share-and-receive.md) and the download transitions in phase 5. Physical-device and assistive technology checks remain open.
+The two page compositions have 19 stories and 95 reviewed visual references. [Phase 4](../implementation/04-share-and-receive.md#verification-evidence) verifies publication, cancellation, inspection and unlock. ReceivePage still needs download and retry verification in phase 5. Physical-device and assistive technology checks remain open.
 
 ### Phase 4 — Share and account management
 

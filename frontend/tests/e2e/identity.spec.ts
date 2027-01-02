@@ -87,7 +87,9 @@ test('temporary sign-in survives reload and replacement unlocks sender routes on
   await expect(second).toHaveValue('permanent password');
   await page.setViewportSize(size);
   await layout(page);
+  const replacement = page.waitForResponse('**/api/password');
   await second.press('Enter');
+  expect((await replacement).status()).toBe(200);
   await expect(page.getByRole('heading', { name: 'Share', exact: true })).toBeVisible();
   await menu(page);
   await expect(page.getByRole('link', { name: 'Accounts' })).toHaveCount(0);

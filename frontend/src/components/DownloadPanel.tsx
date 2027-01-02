@@ -6,7 +6,7 @@ import { StatusBadge } from './StatusBadge';
 
 type DownloadPanelProps =
   | { state: 'protected' | 'unavailable' }
-  | { state: 'ready' | 'pending' | 'active' | 'sent'; file: FileDetails; onDownload: () => void };
+  | { state: 'ready' | 'pending' | 'active' | 'sent'; file: FileDetails; onDownload?: () => void };
 
 export function DownloadPanel(props: DownloadPanelProps) {
   const { state } = props;
@@ -24,7 +24,8 @@ export function DownloadPanel(props: DownloadPanelProps) {
     </div>
     {state !== 'sent' && <>
       <Alert tone="warning">Starting the download reserves this file for this browser profile. Only this profile can retry.</Alert>
-      <Button onClick={props.onDownload} pending={state !== 'ready'}>Download</Button>
+      {!props.onDownload && <p>Downloads are not available in this build.</p>}
+      <Button disabled={!props.onDownload} onClick={props.onDownload} pending={state !== 'ready'}>Download</Button>
     </>}
   </Panel>;
 }

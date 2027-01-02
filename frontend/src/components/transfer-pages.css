@@ -1,0 +1,27 @@
+.ml-transfer-form {
+  display: grid;
+  gap: var(--ml-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ml-transfer-form > .ml-alert:empty { display: none; }
+
+.ml-transfer {
+  scroll-margin-block-start: var(--ml-space-2);
+}
+
+.ml-transfer .ml-handoff > .ml-file {
+  max-height: 35dvh;
+  overflow: auto;
+}
+
+.ml-share-id {
+  border-top: var(--ml-border-width) solid var(--ml-color-divider);
+  padding-top: var(--ml-space-4);
+}
+
+.ml-share-id p {
+  font-size: var(--ml-type-detail);
+  color: var(--ml-color-muted);
+  overflow-wrap: anywhere;
+}

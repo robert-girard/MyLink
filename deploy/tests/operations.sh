@@ -96,6 +96,14 @@ PY
     docker run --rm --network "$net" nginx:stable-alpine sh -c \
         'wget -S -O - --header="X-Forwarded-Proto: https" --header="X-Forwarded-For: 192.0.2.1" http://mylink:3000/api/health 2>&1 | grep -q "403"'
 
+    # Cross both the stock Nginx body limit and the JSON extractor limit.
+    post -f -b "$work/cookies" -d '{"file_name":"SyntheticPrivateFile","bytes":2097152,"reference":"SyntheticPrivateReference","password":"SyntheticPrivateSharePassword"}' \
+        "$url/api/uploads" >"$work/reservation"
+    upload=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["upload_id"])' <"$work/reservation")
+    head -c 2097152 /dev/zero | https -f -X PUT -H 'X-MyLink: 1' -b "$work/cookies" \
+        --data-binary @- "$url/api/uploads/$upload" >"$work/published"
+    share=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["share_id"])' <"$work/published")
+
     # Stop the service to drain its queue, then pad the log with one JSON record
     # to the 10 MB boundary. The next startup must rotate before writing.
     deployment stop --timeout 5 mylink
@@ -112,6 +120,15 @@ PY
     deployment up -d --no-build --force-recreate --timeout 5 mylink
     app=$(deployment ps -q mylink)
     verify_login
+    https -f -b "$work/cookies" "$url/api/shares/$share" >"$work/restored"
+    python3 - "$work/published" "$work/restored" <<'PY'
+import json,sys
+published, restored = (json.load(open(p)) for p in sys.argv[1:])
+assert all(restored[k] == v for k, v in published.items())
+assert restored['bytes'] == 2097152
+PY
+    https -f -b "$work/cookies" -X DELETE -H 'X-MyLink: 1' "$url/api/admin/shares/$share"
+    https -f -b "$work/cookies" "$url/api/audit" >"$work/audit"
     deployment stop --timeout 5 mylink
     docker logs "$app" >"$work/after" 2>&1
     docker cp "$app:/app/data/logs" "$work/$edge"
@@ -131,10 +148,20 @@ before = (root / 'before').read_bytes()
 assert archive.startswith(before)
 assert json.loads(archive[len(before):]) == {}
 assert (logs / 'mylink.jsonl').read_bytes() == (root / 'after').read_bytes()
+publication = json.loads((root / 'published').read_bytes())
+upload = json.loads((root / 'reservation').read_bytes())['upload_id']
+share = publication['share_id']
+assert any(e['target'] == share and e['action'] == 'share.cancel'
+           for e in json.loads((root / 'audit').read_bytes()))
+for file in [root / f for f in ('proxy','before','after','audit')]:
+    text = file.read_text()
+    assert upload not in text and publication['route'] not in text
 ids = set()
 for name in ('before', 'after'):
     events = [json.loads(line) for line in (root / name).read_bytes().splitlines()]
     assert any(e['operation'] == 'session.login' and e['status'] == 200 for e in events)
+    operation = 'share.publish' if name == 'before' else 'share.cancel'
+    assert any(e.get('share_id') == share and e['operation'] == operation for e in events)
     if name == 'before':
         assert any(e.get('status') == 403 for e in events)
     for event in events:

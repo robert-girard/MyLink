@@ -1,4 +1,15 @@
+// All dynamic values are bound separately from the SQLite statement.
+macro_rules! sql {
+    ($query:literal $(, $param:expr)* $(,)?) => {
+        sea_orm::Statement::from_sql_and_values(
+            sea_orm::DbBackend::Sqlite, $query, [$(sea_orm::Value::from($param)),*]
+        )
+    };
+}
+
 pub mod identity;
+pub mod operations;
+mod storage;
 use std::{
     path::{Path, PathBuf},
     sync::Arc,
@@ -16,6 +27,8 @@ pub struct AppState {
     pub database: DatabaseConnection,
     pub proxy: Option<std::net::IpAddr>,
     pub files: PathBuf,
+    uploads: storage::Uploads,
+    candidate: Arc<dyn Fn() -> String + Send + Sync>,
     clock: Arc<dyn Fn() -> SystemTime + Send + Sync>,
 }
 
@@ -39,6 +52,8 @@ impl AppState {
         let state = Self {
             database,
             proxy: None,
+            uploads: Default::default(),
+            candidate: Arc::new(storage::candidate),
             files,
             clock: Arc::new(clock),
         };
@@ -61,6 +76,7 @@ impl AppState {
         Router::new()
             .route("/api/health", get(health))
             .merge(identity::routes())
+            .merge(storage::routes())
             .fallback_service(ServeDir::new(public))
             .layer(axum::middleware::from_fn_with_state(
                 self.proxy,

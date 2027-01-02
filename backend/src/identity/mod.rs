@@ -6,22 +6,13 @@ use sea_orm::{ConnectionTrait, DatabaseTransaction, DbErr, TransactionTrait};
 
 use crate::AppState;
 
-// All dynamic values are bound separately from the SQLite statement.
-macro_rules! sql {
-    ($query:literal $(, $param:expr)* $(,)?) => {
-        sea_orm::Statement::from_sql_and_values(
-            sea_orm::DbBackend::Sqlite, $query, [$(sea_orm::Value::from($param)),*]
-        )
-    };
-}
-
 mod accounts;
-mod audit;
+pub(crate) mod audit;
 pub(crate) mod delay;
 mod history;
-mod password;
+pub(crate) mod password;
 pub use password::validate_password;
-mod session;
+pub(crate) mod session;
 pub(crate) mod transport;
 
 pub(crate) fn routes() -> axum::Router<AppState> {
@@ -115,7 +106,7 @@ impl AppState {
             .await
     }
 
-    async fn write_transaction(&self) -> Result<DatabaseTransaction, Error> {
+    pub(crate) async fn write_transaction(&self) -> Result<DatabaseTransaction, Error> {
         let tx = self.database.begin().await?;
         // Acquire SQLite's writer lock before reading permissions or credentials.
         tx.execute_unprepared("UPDATE accounts SET id=id WHERE 0")

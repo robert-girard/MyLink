@@ -30,6 +30,13 @@ pub fn validate_password(secret: &str) -> Result<(), &'static str> {
 
 pub(super) async fn hash(secret: String) -> Result<String, Error> {
     validate_password(&secret).map_err(|_| Error::Invalid)?;
+    hash_share(secret).await
+}
+
+pub(crate) async fn hash_share(secret: String) -> Result<String, Error> {
+    if secret.is_empty() || secret.len() > 1024 {
+        return Err(Error::Invalid);
+    }
     compute(move || {
         Argon2::default()
             .hash_password(secret.as_bytes(), &SaltString::generate(&mut OsRng))
@@ -74,7 +81,7 @@ pub(super) async fn verify(secret: String, hash: Option<String>) -> Result<bool,
     .await?
 }
 
-pub(super) fn random() -> String {
+pub(crate) fn random() -> String {
     use rand_core::RngCore;
     let mut bytes = [0u8; 32];
     OsRng.fill_bytes(&mut bytes);

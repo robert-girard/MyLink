@@ -108,6 +108,8 @@ struct Event {
     result: String,
     previous_days: Option<i64>,
     new_days: Option<i64>,
+    previous_value: Option<i64>,
+    new_value: Option<i64>,
 }
 
 async fn list(
@@ -122,7 +124,7 @@ async fn list(
     let cutoff = state.millis() - days(&tx).await? * DAY_MS;
     let rows = tx
         .query_all_raw(sql!(
-            "SELECT id,time_ms,actor_id,actor_role,action,target,result,previous_days,new_days
+            "SELECT id,time_ms,actor_id,actor_role,action,target,result,previous_days,new_days,previous_value,new_value
          FROM audit_events WHERE time_ms > ?1
          AND (?2 IS NULL OR id < ?2)
          AND (?3 IS NULL OR actor_id = ?3)

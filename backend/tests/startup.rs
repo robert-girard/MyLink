@@ -214,3 +214,30 @@ async fn migrate_identity_installation_and_require_an_audit_write_for_root() {
         .await
         .unwrap();
 }
+
+#[tokio::test]
+async fn storage_migration_keeps_existing_accounts_and_audit() {
+    let root = tempdir().unwrap();
+    std::fs::create_dir(root.path().join("db")).unwrap();
+    let url = format!("sqlite://{}/db/mylink.db?mode=rwc", root.path().display());
+    let db = sea_orm::Database::connect(&url).await.unwrap();
+    Migrator::up(&db, Some(2)).await.unwrap();
+    db.execute_unprepared(
+        "INSERT INTO accounts(name,role,password_hash,temporary) VALUES('operator','root','stub',0);
+         INSERT INTO audit_events(time_ms,actor_role,action,target,result)
+         VALUES(unixepoch()*1000,'operator','root.initialize','account/1','success');",
+    ).await.unwrap();
+    db.close().await.unwrap();
+    let state = start(&root).await;
+    assert!(state.has_root().await.unwrap());
+    let row=state.database.query_one_raw(sea_orm::Statement::from_string(
+        sea_orm::DbBackend::Sqlite,
+        "SELECT target,previous_value,new_value FROM audit_events WHERE action='root.initialize'",
+    )).await.unwrap().unwrap();
+    assert_eq!(row.try_get::<String>("", "target").unwrap(), "account/1");
+    assert_eq!(
+        row.try_get::<Option<i64>>("", "previous_value").unwrap(),
+        None
+    );
+    assert_eq!(row.try_get::<Option<i64>>("", "new_value").unwrap(), None);
+}

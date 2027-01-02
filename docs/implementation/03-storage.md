@@ -41,3 +41,57 @@ Finish [roadmap items 18–23](../design/component-roadmap.md#phase-2--authentic
 - **T33, T34** — Force the same candidate just before and exactly at 15 minutes. Repeat with a five-minute cooldown and restart after three minutes.
 - **T49** — Reuse a route after cooldown and restart. Verify two distinct IDs, no access by ID alone and no new data in the cooldown record.
 - Simulate a failed unlink, a restart and eventual successful cleanup. Assert the link remains disabled, bytes stay charged until deletion and exactly one history entry exists.
+
+## Server API
+
+See [ADR 0006](../adr/0006-storage.md) for the system, schema and upload sequence. [ADR 0007](../adr/0007-removal.md) covers removal, restart and retention.
+
+All endpoints require an active session after any mandatory password change. Send `X-MyLink: 1` on mutations. JSON inputs use integer bytes and seconds. Server timestamps use Unix milliseconds.
+
+| Request | Permission and result |
+| --- | --- |
+| `GET /api/storage/settings` | Administrator. Returns the eight limits below. |
+| `PUT /api/storage/settings` | Administrator. Replace the complete policy. Audit each change atomically. |
+| `POST /api/uploads` | Sender. Reserve one slot and the declared bytes. Returns 201 with `upload_id` and `start_by_ms`. |
+| `PUT /api/uploads/{upload_id}` | Owner. Send raw file bytes once. Returns 200 with `share_id`, `route` including the leading slash, `reference`, `available_ms` and `expires_ms` after commit. |
+| `DELETE /api/uploads/{upload_id}` | Owner. Abort a reservation or in-flight upload. Returns 204. |
+| `GET /api/shares/{share_id}` | Owner. Returns the publication fields plus `file_name` and `bytes` while active. |
+| `DELETE /api/shares/{share_id}` | Owner. Cancel an active share. Returns 204. |
+| `DELETE /api/admin/shares/{share_id}` | Administrator. Cancel an active share with audit. Returns 204 and no file details. |
+
+Example reservation body
+
+```json
+{
+  "file_name": "inspection.pdf",
+  "bytes": 24000000,
+  "reference": "North bridge",
+  "lifetime_seconds": 3600
+}
+```
+
+Only the name and byte count are required. A reference accepts up to 100 Unicode scalar values. Omit `password` for an unprotected share or supply a nonempty string of up to 1,024 UTF-8 bytes. Omit the lifetime to use the configured maximum. The Share page will join the returned route to its own HTTPS origin and keep the ID and reference separate.
+
+Default administrator policy
+
+```json
+{
+  "global_slots": 10,
+  "sender_slots": 3,
+  "file_bytes": 3000000000,
+  "total_bytes": 10000000000,
+  "retries": 3,
+  "interruption_seconds": 600,
+  "lifetime_seconds": 86400,
+  "cooldown_seconds": 900
+}
+```
+
+Byte limits are positive multiples of 100,000,000 up to the largest safe JavaScript integer. Counts and durations are positive 32-bit unsigned integers, with zero also allowed for retries. A rejected reservation reports 422 with the applicable setting name in `limit` and its exact `maximum`. Other invalid inputs can return 422 without a limit. A missing session returns 401 and insufficient permissions return 403. Owner lookups use 404 for absent, expired and other senders' records.
+
+## Implementation evidence
+
+- [Server tests](../../backend/src/storage/tests.rs) exercise direct Axum requests, SQLite state and real private files with an injected clock and candidate routes. Run `cargo test --workspace --locked` from `backend/`.
+- [Deployment checks](../../deploy/tests/operations.sh) send a 2 MiB body through both HTTPS proxies, replace the service, verify the owner's record and check operational and administrative logs for leaks.
+- [Component PR #23](https://github.com/robert-girard/MyLink/pull/23) includes the six handoff components, stories and reviewed screenshot references. Physical device and screen reader checks remain open. Integrated pages follow in phases 4 and 5.
+- A local release-binary check used an isolated directory and streamed zero-filled bodies. A 2,500,000,000-byte file published and a reservation one byte larger failed. With the per-sender slot limit raised to four, published files of 3, 3 and 2 GB left 2 GB available. A further 3 GB reservation failed. A 2 GB upload succeeded and the files totaled exactly 10,000,000,000 bytes. Cancellation left the directory empty.

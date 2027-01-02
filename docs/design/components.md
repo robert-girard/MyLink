@@ -146,3 +146,9 @@ Use the shared tokens in component previews. For each component, cover its appli
 | Record list / dialog | Table and stacked cards, long data, restricted actions, confirmation, pending and failure |
 
 Use realistic sample data such as `building-inspection-2026-12-30.pdf` and `https://example.test/river-lamp-oak-cloud-moon`. Use synthetic passwords and share links. Keep stories available for accessibility and interaction checks, and verify multi-component flows with Playwright.
+
+## Share and Receive pages
+
+Use the same narrow application shell and Navigation as sign-in. SharePage starts with one file picker. After selection it reveals the private reference, password, conditional confirmation, lifetime and Share action in order. A transfer replaces the form in place. Returning from cancellation preserves the selection and inputs. A successful result separates the selectable URL from the share ID and clears the form.
+
+ReceivePage presents the password form alone while protected. Keep the server delay next to Unlock and show only generic feedback when a link becomes unavailable. DownloadPanel disables Download with a visible explanation until the application supplies the transfer action. Storybook previews the download, active transfer and retry interactions with synthetic callbacks.

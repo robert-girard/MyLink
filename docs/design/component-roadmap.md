@@ -82,8 +82,10 @@ Compose the first complete application journeys and verify them through Playwrig
 
 | Order | Component | Dependencies | Created | Stories | Tested | App |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| 24 | [SharePage](#sharepage) | Navigation, Panel, FileDropzone, FormField, TextInput, PasswordInput, Select, Button, UploadProgress, ShareLink, Alert | ☐ | ☐ | ☐ | ☐ |
-| 25 | [ReceivePage](#receivepage) | Panel, PasswordInput, PasswordDelay, DownloadPanel, RetryPanel, Button, Alert | ☐ | ☐ | ☐ | ☐ |
+| 24 | [SharePage](#sharepage) | Navigation, Panel, FileDropzone, FormField, TextInput, PasswordInput, Select, Button, UploadProgress, ShareLink, Alert | ☑ | ☑ | ☐ | ☐ |
+| 25 | [ReceivePage](#receivepage) | Panel, PasswordInput, PasswordDelay, DownloadPanel, RetryPanel, Button, Alert | ☑ | ☑ | ☐ | ☐ |
+
+The two page compositions have 19 stories and 95 reviewed visual references. Track live API coverage in [phase 4](../implementation/04-share-and-receive.md) and the download transitions in phase 5. Physical-device and assistive technology checks remain open.
 
 ### Phase 4 — Share and account management
 

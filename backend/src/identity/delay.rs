@@ -27,7 +27,6 @@ impl<'a> DelayKey<'a> {
         }
     }
 
-    #[allow(dead_code)] // Phase 4 supplies the private share identifier.
     pub fn share(ip: IpAddr, id: &'a str) -> Self {
         Self {
             scope: "share",
@@ -59,9 +58,11 @@ impl<'a> DelayKey<'a> {
     }
 
     pub async fn fail(&self, state: &AppState) -> Result<i64, Error> {
-        let now = state.millis();
-        let row = state
-            .database
+        self.fail_in(&state.database, state.millis()).await
+    }
+
+    pub(crate) async fn fail_in(&self, db: &impl ConnectionTrait, now: i64) -> Result<i64, Error> {
+        let row = db
             .query_one_raw(sql!(
                 "INSERT INTO password_delays VALUES(?,?,?,1,? + 1000)
              ON CONFLICT(scope,ip,subject) DO UPDATE SET

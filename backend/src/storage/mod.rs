@@ -1,5 +1,6 @@
 //! SQLite owns admission and visibility. Files are private from creation through unlink.
 mod lifecycle;
+mod recipient;
 mod settings;
 mod upload;
 pub(crate) use upload::candidate;
@@ -23,6 +24,11 @@ pub(crate) fn routes() -> Router<AppState> {
             "/api/storage/settings",
             get(settings::get).put(settings::update),
         )
+        .route(
+            "/api/receive/{route}",
+            get(recipient::inspect).post(recipient::unlock),
+        )
+        .route("/api/uploads/limits", get(settings::sender_limits))
         .route("/api/uploads", post(upload::reserve))
         .route(
             "/api/uploads/{id}",

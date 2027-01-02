@@ -278,7 +278,10 @@ async fn temporary_sessions_only_allow_change_and_logout() {
             200,
         )
     };
+    let upload = json!({"file_name":"sample.txt","bytes":3});
+    s.api("POST", "uploads", &first, upload.clone(), 403).await;
     let (_, active) = replace(&first).await;
+    s.api("POST", "uploads", &active, upload, 201).await;
     for old in [first, second] {
         s.api("GET", "session", &old, json!(null), 401).await;
     }

@@ -16,7 +16,9 @@ export const test = base.extend<{ server: Server }>({
     const exited = once(child, 'close');
     const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
     async function readLine() {
-      const line = await lines.next();
+      let line = await lines.next();
+      // Operational JSON shares stdout with the test clock protocol.
+      while (!line.done && line.value.startsWith('{')) line = await lines.next();
       if (line.done) throw new Error('MyLink test server stopped unexpectedly');
       return line.value;
     }

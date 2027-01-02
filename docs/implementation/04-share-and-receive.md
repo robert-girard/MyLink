@@ -36,3 +36,24 @@ Compose [roadmap items 24–25](../design/component-roadmap.md#phase-3--sender-a
 - **T30, T31, T32** — Open copied protected and public links, force active-route collisions and synchronize simultaneous publication of identical candidates. Each link resolves to its own file.
 - **T50** — Verify absent, 100-character and oversized references in the form and API. Inspect the result, clipboard, device share payload and protected and public responses. Repeat with a real download in phase 5.
 - **T38, T40, T42, T43** — Run cancellation across the [full matrix](07-release.md#interface-verification). On devices verify tap, rotation before and during upload, password entry on both screens, clipboard and any share menu.
+
+## Implementation guide
+
+Start with [ADR 0008](../adr/0008-share-and-receive.md) for the system diagram, publication and unlock sequences, data model and failure cases. [App](../../frontend/src/App.tsx) dispatches generated paths before session restoration. [TransferRoutes](../../frontend/src/TransferRoutes.tsx) connects the two pages to the [browser adapter](../../frontend/src/transfers.ts).
+
+| Request | Access and response |
+| --- | --- |
+| `GET /api/uploads/limits` | A signed-in sender with a permanent password receives `file_bytes` and `lifetime_seconds`. The [storage API](03-storage.md#server-api) checks current limits again when reserving space. |
+| `GET /{words}` or `HEAD /{words}` | A direct visit or refresh uses the generic React shell. No metadata, cookie or claim is needed for a preview. |
+| `GET /api/receive/{words}` | An anonymous visitor receives `protected` with server time and a delay deadline, or `ready` with file name, byte count, expiry and server time. An unavailable link returns 404. |
+| `POST /api/receive/{words}` | Send JSON with `password` and the `X-MyLink: 1` header. Success returns the ready response and sets the profile cookie when needed. A failed check or active delay returns 429 with protected state. |
+
+All timestamps are Unix milliseconds. The server keeps share IDs and private references out of the recipient API. Download stays disabled until [phase 5](05-downloads.md) implements claim ownership and attachment streaming.
+
+## Verification evidence
+
+- [Storybook](https://github.com/robert-girard/MyLink/pull/25) covers both production pages with 19 stories and 95 new visual references at the five PRD widths. The [component CI run](https://github.com/robert-girard/MyLink/actions/runs/53241304290) includes interactions, accessibility and visual comparisons.
+- [Browser tests](../../frontend/tests/e2e/handoff.spec.ts) exercise Chromium, Firefox and WebKit at each width. They use the real API and isolated browser data, substitute clipboard and device share functions to inspect the exact payloads and hold PUT requests or responses to reproduce both cancellation orders.
+- [Recipient tests](../../backend/src/storage/tests/receive.rs) cover scoped delays, the one-hour cap, success reset, two independent profiles, restart, cancellation, expiry and route reuse. [Storage tests](../../backend/src/storage/tests.rs) check simultaneous publication, disconnection and cleanup. [Identity tests](../../backend/tests/identity.rs) check upload admission across mandatory password replacement.
+- [Deployment tests](../../deploy/tests/operations.sh) check HTTPS with Nginx and an external Caddy proxy, direct page refresh, protected responses, Secure cookies, redaction and unlock persistence after container replacement.
+- Still open are physical phone and tablet checks with native pickers, rotation, keyboards, password managers, clipboard and share sheets, plus screen reader review. Repeat T50 with real attachment headers in phase 5.

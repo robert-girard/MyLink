@@ -104,3 +104,15 @@ pub(super) async fn update(
     tx.commit().await?;
     Ok(Json(input))
 }
+
+pub(super) async fn sender_limits(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, Error> {
+    state.sender(&state.database, &headers).await?;
+    let settings = Settings::read(&state.database).await?;
+    Ok(Json(serde_json::json!({
+        "file_bytes":settings.file_bytes,
+        "lifetime_seconds":settings.lifetime_seconds
+    })))
+}

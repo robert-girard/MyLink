@@ -64,7 +64,7 @@ pub(super) async fn replace(
     Ok(())
 }
 
-pub(super) async fn verify(secret: String, hash: Option<String>) -> Result<bool, Error> {
+pub(crate) async fn verify(secret: String, hash: Option<String>) -> Result<bool, Error> {
     use argon2::{PasswordHash, PasswordVerifier};
     compute(move || {
         let Some(hash) = hash else {

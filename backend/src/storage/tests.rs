@@ -346,15 +346,27 @@ async fn simultaneous_publications_and_cooldown_boundaries() {
         settings["cooldown_seconds"] = json!(seconds);
         s.api(2, "PUT", SETTINGS, settings, 200).await;
         force_routes(&mut s, &[A, A, B]);
-        let (a, b) = tokio::join!(s.reserve(3, 3), s.reserve(4, 3));
+        let (a, b) = tokio::join!(s.reserve(3, 3), s.reserve(4, 4));
         let barrier = tokio::sync::Barrier::new(2);
         let finish = async |user, path: &str| {
             barrier.wait().await;
-            s.call(user, "PUT", path, Body::from("abc")).await
+            s.call(
+                user,
+                "PUT",
+                path,
+                Body::from(if user == 3 { "abc" } else { "abcd" }),
+            )
+            .await
         };
         let ((sa, first), (sb, second)) = tokio::join!(finish(3, &a), finish(4, &b));
         assert_eq!((sa, sb), (200, 200));
         assert_ne!(first["route"], second["route"]);
+        for (published, size) in [(&first, 3), (&second, 4)] {
+            let path = format!("/api/receive{}", published["route"].as_str().unwrap());
+            let public = s.api(0, "GET", &path, Value::Null, 200).await;
+            assert_eq!(public["file"]["size"], size);
+            assert!(public.get("share_id").is_none() && public.get("reference").is_none());
+        }
         let (owner, old) = if first["route"] == format!("/{A}") {
             (3, first)
         } else {
@@ -618,3 +630,5 @@ async fn dropping_the_http_handler_cleans_up_the_partial_upload() {
     assert_eq!(s.files(), 0);
     assert_eq!(s.number("SELECT count(*) FROM share_records").await, 0);
 }
+
+mod receive;

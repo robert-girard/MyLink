@@ -104,6 +104,19 @@ PY
         --data-binary @- "$url/api/uploads/$upload" >"$work/published"
     share=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["share_id"])' <"$work/published")
 
+    route=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["route"])' <"$work/published")
+    https -f -D "$work/preview-headers" "$url$route" >"$work/preview"
+    grep -q '<title>MyLink</title>' "$work/preview"
+    grep -qi 'referrer-policy: no-referrer' "$work/preview-headers"
+    https -f "$url/api/receive$route" >"$work/locked"
+    grep -q '"state":"protected"' "$work/locked"
+    if grep -qE "SyntheticPrivate|$share" "$work"/{preview,preview-headers,locked}; then exit 1; fi
+    post -f -c "$work/recipient" -D "$work/unlock-headers" -d '{"password":"SyntheticPrivateSharePassword"}' \
+        "$url/api/receive$route" >"$work/unlocked"
+    grep -qi 'set-cookie: __Host-mylink-unlock=.*HttpOnly.*Secure' "$work/unlock-headers"
+    grep -q 'SyntheticPrivateFile' "$work/unlocked"
+    if grep -qE "SyntheticPrivateReference|$share" "$work"/{unlock-headers,unlocked}; then exit 1; fi
+
     # Stop the service to drain its queue, then pad the log with one JSON record
     # to the 10 MB boundary. The next startup must rotate before writing.
     deployment stop --timeout 5 mylink
@@ -120,6 +133,12 @@ PY
     deployment up -d --no-build --force-recreate --timeout 5 mylink
     app=$(deployment ps -q mylink)
     verify_login
+    https -f "$url$route" | grep -q '<title>MyLink</title>'
+    https -f -b "$work/recipient" "$url/api/receive$route" | grep -q 'SyntheticPrivateFile'
+    https -f "$url/api/receive$route" | grep -q '"state":"protected"'
+    test "$(post -o "$work/rejected" -w '%{http_code}' -d '{"password":"SyntheticPrivateWrong"}' \
+        "$url/api/receive$route")" = 429
+    if grep -qE "SyntheticPrivate|$share" "$work/rejected"; then exit 1; fi
     https -f -b "$work/cookies" "$url/api/shares/$share" >"$work/restored"
     python3 - "$work/published" "$work/restored" <<'PY'
 import json,sys
@@ -153,9 +172,10 @@ upload = json.loads((root / 'reservation').read_bytes())['upload_id']
 share = publication['share_id']
 assert any(e['target'] == share and e['action'] == 'share.cancel'
            for e in json.loads((root / 'audit').read_bytes()))
+secret = next(line.split('\t')[-1] for line in (root / 'recipient').read_text().splitlines() if '__Host-mylink-unlock' in line)
 for file in [root / f for f in ('proxy','before','after','audit')]:
     text = file.read_text()
-    assert upload not in text and publication['route'] not in text
+    assert secret and secret not in text and upload not in text and publication['route'] not in text
 ids = set()
 for name in ('before', 'after'):
     events = [json.loads(line) for line in (root / name).read_bytes().splitlines()]

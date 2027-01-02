@@ -404,6 +404,7 @@ These functions are optional for a subsequent release.
 - Delivery of a link by email or text message
 - Login with OpenID Connect (OIDC)
 - More than one claim for each share
+- upload and/or download file integrity check
 
 Chromatic is not part of the test procedure for release 1.
 The project team must discuss Chromatic before it adds this service.
